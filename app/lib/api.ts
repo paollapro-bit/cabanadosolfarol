@@ -3,7 +3,7 @@ import type { Avisos } from './avisos'
 import type { CardapioCanva } from './cardapio'
 import type { CardapioEmTexto } from './cardapioTexto'
 import type { Reclamacao, StatusReclamacao } from './reclamacoes'
-import type { DadosDoSalao, NovaReserva, Ocupacao, Reserva, Salao, StatusReserva } from './reservas'
+import type { DadosDoSalao, NovaReserva, NovaReservaDeMesa, Ocupacao, Reserva, Salao, StatusReserva } from './reservas'
 
 export class ErroDeApi extends Error {
   constructor(
@@ -85,7 +85,7 @@ export function listarSaloes(unidade: UnidadeId, data?: string) {
 export const urlDaFoto = (id: string) =>
   (globalThis as { __demoFotoUrl?: (id: string) => string | undefined }).__demoFotoUrl?.(id) ?? `/api/fotos/${id}`
 
-export function pedirReserva(dados: NovaReserva) {
+export function pedirReserva(dados: NovaReserva | NovaReservaDeMesa) {
   return pedir<{ reserva: Reserva; segredo: string }>('/api/reservas', {
     method: 'POST',
     headers: JSON_HEADERS,

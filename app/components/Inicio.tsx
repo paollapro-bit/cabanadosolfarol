@@ -8,11 +8,11 @@ import { TEXTOS } from '~/lib/reclamacoes'
 import { registrar } from '~/lib/registrar'
 
 const INTRO =
-  'Central do Cabana do Sol, unidades Litorânea e Ponta do Farol, em São Luís. Cinco botões: Reservas, para reservar um salão para o seu evento; Delivery, com telefones, WhatsApp e aplicativo; Cardápio, com pratos e preços que você pode ouvir; Unidades, com endereços, horários e mapa; e Happy Hour e Happy Café. Mais abaixo, Sua opinião, para deixar seu feedback e avaliações.'
+  'Central do Cabana do Sol, unidades Litorânea e Ponta do Farol, em São Luís. Cinco botões: Reservas, para reservar uma mesa para almoço ou jantar, ou um salão para o seu evento; Delivery, com telefones, WhatsApp e aplicativo; Cardápio, com pratos e preços que você pode ouvir; Unidades, com endereços, horários e mapa; e Happy Hour e Happy Café. Mais abaixo, Sua opinião, para deixar seu feedback e avaliações.'
 
 // Em ordem de prioridade. Um botão para cada lugar: sem repetir atalhos.
 const ATALHOS = [
-  { to: '/reservas', chave: 'reservas', Icone: CalendarDays, titulo: 'Reservas', descricao: 'Salões para o seu evento: veja quantas pessoas cabem e peça a sua data.' },
+  { to: '/reservas', chave: 'reservas', Icone: CalendarDays, titulo: 'Reservas', descricao: 'Mesa para almoço ou jantar, ou um salão para o seu evento.' },
   { to: '/delivery', chave: 'delivery', Icone: Bike, titulo: 'Delivery', descricao: 'Peça em casa por telefone, WhatsApp ou aplicativo.' },
   { to: '/cardapio', chave: 'cardapio', Icone: BookOpen, titulo: 'Cardápio', descricao: 'Pratos e bebidas de cada unidade, com preços. Dá para ouvir.' },
   { to: '/unidades', chave: 'unidades', Icone: MapPin, titulo: 'Unidades', descricao: 'Endereços, horários, telefones e mapa.' },

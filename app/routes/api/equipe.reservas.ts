@@ -30,7 +30,7 @@ export const Route = createFileRoute('/api/equipe/reservas')({
           todas
             .filter((r) => r.data < limite)
             .map(async (r) => {
-              if (r.status === 'confirmada') await liberarVaga(r)
+              if (r.status === 'confirmada' && r.tipo !== 'mesa') await liberarVaga(r)
               await apagarReserva(r.id)
             }),
         )
@@ -53,10 +53,11 @@ export const Route = createFileRoute('/api/equipe/reservas')({
           return erro('Esta reserva já foi atualizada. Confira a lista.', 409)
         }
         const novo = corpo!.status as StatusReserva
-        if (novo === 'confirmada' && !(await ocuparVaga(registro))) {
+        // Só salão tem trava de data; mesas não disputam vaga entre si.
+        if (novo === 'confirmada' && registro.tipo !== 'mesa' && !(await ocuparVaga(registro))) {
           return erro('Já existe uma reserva confirmada para este salão nesta data e período.', 409)
         }
-        if (novo === 'cancelada') await liberarVaga(registro)
+        if (novo === 'cancelada' && registro.tipo !== 'mesa') await liberarVaga(registro)
         registro.status = novo
         registro.atualizadoEm = Date.now()
         await gravarReserva(registro)

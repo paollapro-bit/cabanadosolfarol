@@ -73,6 +73,9 @@ export function montarFala(texto: string, velocidade = 1) {
  */
 export function falar(texto: string, velocidade = 1): boolean {
   if (!falaDisponivel()) return false
+  geracao += 1
+  fila = []
+  aoTerminarFila = null
   try {
     window.speechSynthesis.cancel()
     window.speechSynthesis.speak(montarFala(texto, velocidade))
@@ -151,4 +154,105 @@ export function falarPrecosNoTexto(texto: string): string {
       return centavos === null ? valor : precoPorExtenso(centavos)
     })
     .replace(/\s*·\s*/g, '; ')
+}
+
+// ---------------------------------------------------------------------------
+// Leitura em fila, frase por frase. Pausar guarda a frase atual; continuar
+// recomeça dela. Funciona igual em todo navegador (o pause() nativo falha no
+// Android) e evita o corte de falas longas do Chrome.
+
+/** Quebra um texto em frases curtas, para ler uma de cada vez. Puro. */
+export function dividirEmFrases(texto: string, maximo = 220): string[] {
+  const frases = texto
+    .replace(/\s+/g, ' ')
+    .split(/(?<=[.!?;:])\s+/)
+    .map((f) => f.trim())
+    .filter(Boolean)
+  // Frase longa demais é quebrada nas vírgulas.
+  return frases.flatMap((frase) => {
+    if (frase.length <= maximo) return [frase]
+    const partes: string[] = []
+    let atual = ''
+    for (const pedaco of frase.split(/(?<=,)\s+/)) {
+      if (atual && (atual + ' ' + pedaco).length > maximo) {
+        partes.push(atual)
+        atual = pedaco
+      } else {
+        atual = atual ? `${atual} ${pedaco}` : pedaco
+      }
+    }
+    if (atual) partes.push(atual)
+    return partes
+  })
+}
+
+let fila: string[] = []
+let posicao = 0
+let geracao = 0
+let velocidadeDaFila = 1
+let aoTerminarFila: (() => void) | null = null
+
+function lerFraseAtual(minhaGeracao: number) {
+  if (minhaGeracao !== geracao) return
+  if (posicao >= fila.length) {
+    const terminou = aoTerminarFila
+    fila = []
+    aoTerminarFila = null
+    terminou?.()
+    return
+  }
+  const fala = montarFala(fila[posicao], velocidadeDaFila)
+  fala.onend = () => {
+    if (minhaGeracao !== geracao) return
+    posicao += 1
+    lerFraseAtual(minhaGeracao)
+  }
+  fala.onerror = (evento) => {
+    // "interrupted"/"canceled" vêm de pausar ou parar: a fila já sabe o que fazer.
+    if (minhaGeracao !== geracao || evento.error === 'interrupted' || evento.error === 'canceled') return
+    posicao += 1
+    lerFraseAtual(minhaGeracao)
+  }
+  window.speechSynthesis.speak(fala)
+}
+
+/** Começa a ler um texto do início. Devolve false se o navegador não tem voz. */
+export function iniciarLeitura(texto: string, velocidade: number, aoTerminar: () => void): boolean {
+  if (!falaDisponivel()) return false
+  try {
+    geracao += 1
+    window.speechSynthesis.cancel()
+    fila = dividirEmFrases(texto)
+    posicao = 0
+    velocidadeDaFila = velocidade
+    aoTerminarFila = aoTerminar
+    lerFraseAtual(geracao)
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Pausa: interrompe a frase atual e guarda onde parou. */
+export function pausarLeitura() {
+  if (!falaDisponivel()) return
+  geracao += 1
+  window.speechSynthesis.cancel()
+}
+
+/** Continua da frase em que pausou. */
+export function continuarLeitura(velocidade: number) {
+  if (!falaDisponivel() || !fila.length) return
+  geracao += 1
+  velocidadeDaFila = velocidade
+  lerFraseAtual(geracao)
+}
+
+/** Para de vez e esquece a fila. */
+export function pararLeitura() {
+  geracao += 1
+  fila = []
+  posicao = 0
+  aoTerminarFila = null
+  if (falaDisponivel()) window.speechSynthesis.cancel()
 }

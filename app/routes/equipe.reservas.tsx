@@ -7,6 +7,8 @@ import {
   dataPorExtenso,
   formatarTelefone,
   fraseDaReservaParaEquipe,
+  horarioFalado,
+  tituloDaReserva,
   nomePeriodo,
   pessoasPorExtenso,
   reservaEmAberto,
@@ -136,7 +138,7 @@ function Grupo({
           <li key={r.id}>
             <article className="cartao">
               <div className="linha-topo">
-                <h3 className="mesa">{r.salaoNome}</h3>
+                <h3 className="mesa">{tituloDaReserva(r)}</h3>
                 <span className="situacao" data-status={r.status}>
                   {ROTULO_RESERVA[r.status]}
                 </span>
@@ -144,6 +146,7 @@ function Grupo({
               <p>
                 <strong>
                   {dataPorExtenso(r.data)} · {nomePeriodo(r.periodo)}
+                  {r.horario && ` · ${horarioFalado(r.horario)}`}
                 </strong>
                 <br />
                 {pessoasPorExtenso(r.pessoas)} · {r.nome}

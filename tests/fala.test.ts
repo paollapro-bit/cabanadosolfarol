@@ -25,3 +25,16 @@ describe('notaDaVoz', () => {
     expect(notaDaVoz(vozes[4])).toBe(-1)
   })
 })
+
+import { dividirEmFrases } from '../app/lib/speech'
+
+describe('dividirEmFrases', () => {
+  it('quebra por frase e corta frases longas nas vírgulas', () => {
+    expect(dividirEmFrases('Pastéis. Queijo, setenta e um reais. Carne!')).toEqual(['Pastéis.', 'Queijo, setenta e um reais.', 'Carne!'])
+    const longa = Array.from({ length: 30 }, (_, i) => `item ${i}`).join(', ') + '.'
+    const partes = dividirEmFrases(longa, 60)
+    expect(partes.length).toBeGreaterThan(1)
+    expect(partes.every((p) => p.length <= 60)).toBe(true)
+    expect(partes.join(' ')).toBe(longa)
+  })
+})

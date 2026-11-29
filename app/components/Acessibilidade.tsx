@@ -3,12 +3,21 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
-import { AVISO_SEM_VOZ, falar, pararFala, VELOCIDADES } from '~/lib/speech'
+import {
+  AVISO_SEM_VOZ,
+  continuarLeitura,
+  falar,
+  iniciarLeitura,
+  pararLeitura,
+  pausarLeitura,
+  VELOCIDADES,
+} from '~/lib/speech'
 import { guardar, lerGuardado } from '~/lib/guardado'
 import { SEM_MESA } from '~/edicao'
 import { Icone } from './Icone'
@@ -42,7 +51,20 @@ interface Contexto {
   anunciar: (texto: string) => void
   /** Lê em voz alta a pedido do usuário; se não houver voz, explica na tela e no leitor. */
   ouvir: (texto: string) => void
+  /**
+   * Botão de ouvir com pausa: se este botão já está lendo, pausa; se está
+   * pausado, continua; senão começa a ler do início.
+   */
+  ouvirOuPausar: (id: string, texto: string, rotulo: string) => void
+  /** O que está sendo lido agora (para os botões mostrarem Pausar/Continuar). */
+  leitura: Leitura | null
   parar: () => void
+}
+
+export interface Leitura {
+  id: string
+  rotulo: string
+  estado: 'lendo' | 'pausada'
 }
 
 const AcessibilidadeContexto = createContext<Contexto | null>(null)
@@ -66,7 +88,7 @@ export function AcessibilidadeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setPreferencias({ ...PADRAO, ...lerGuardado(CHAVE_PREFERENCIAS, {}) })
     setCarregado(true)
-    return pararFala
+    return pararLeitura
   }, [])
 
   useEffect(() => {
@@ -84,20 +106,30 @@ export function AcessibilidadeProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => setAnuncio(texto), 60)
   }, [])
 
+  const [leitura, setLeitura] = useState<Leitura | null>(null)
+  const leituraAtual = useRef(leitura)
+  leituraAtual.current = leitura
+
   const anunciar = useCallback(
     (texto: string) => {
       escrever(texto)
-      if (!SEM_MESA && prefs.current.respostasFaladas && !falar(texto, prefs.current.velocidade)) {
-        setSemVoz(true)
+      if (!SEM_MESA && prefs.current.respostasFaladas) {
+        // O aviso falado interrompe uma leitura em andamento.
+        setLeitura(null)
+        if (!falar(texto, prefs.current.velocidade)) setSemVoz(true)
       }
     },
     [escrever],
   )
 
-  const ouvir = useCallback(
-    (texto: string) => {
-      if (falar(texto, prefs.current.velocidade)) {
+  const comecar = useCallback(
+    (id: string, texto: string, rotulo: string) => {
+      const ok = iniciarLeitura(texto, prefs.current.velocidade, () =>
+        setLeitura((atual) => (atual?.id === id ? null : atual)),
+      )
+      if (ok) {
         setSemVoz(false)
+        setLeitura({ id, rotulo, estado: 'lendo' })
       } else {
         setSemVoz(true)
         escrever(`${AVISO_SEM_VOZ} ${texto}`)
@@ -106,13 +138,43 @@ export function AcessibilidadeProvider({ children }: { children: ReactNode }) {
     [escrever],
   )
 
+  const ouvir = useCallback((texto: string) => comecar('avulso', texto, 'Leitura'), [comecar])
+
+  const pausar = useCallback(() => {
+    pausarLeitura()
+    setLeitura((atual) => (atual ? { ...atual, estado: 'pausada' } : atual))
+    escrever('Leitura pausada.')
+  }, [escrever])
+
+  const continuar = useCallback(() => {
+    continuarLeitura(prefs.current.velocidade)
+    setLeitura((atual) => (atual ? { ...atual, estado: 'lendo' } : atual))
+  }, [])
+
+  const parar = useCallback(() => {
+    const havia = leituraAtual.current
+    pararLeitura()
+    setLeitura(null)
+    if (havia) escrever('Leitura encerrada.')
+  }, [escrever])
+
+  const ouvirOuPausar = useCallback(
+    (id: string, texto: string, rotulo: string) => {
+      const atual = leituraAtual.current
+      if (atual?.id === id && atual.estado === 'lendo') pausar()
+      else if (atual?.id === id && atual.estado === 'pausada') continuar()
+      else comecar(id, texto, rotulo)
+    },
+    [pausar, continuar, comecar],
+  )
+
   const valor = useMemo<Contexto>(
     () => ({
       preferencias,
       alternar: (chave) => {
         const ligado = !prefs.current[chave]
         setPreferencias((p) => ({ ...p, [chave]: ligado }))
-        if (chave === 'respostasFaladas' && !ligado) pararFala()
+        if (chave === 'respostasFaladas' && !ligado) pararLeitura()
         const nomes = {
           letraGrande: 'Letra grande',
           altoContraste: 'Alto contraste',
@@ -134,14 +196,23 @@ export function AcessibilidadeProvider({ children }: { children: ReactNode }) {
       },
       anunciar,
       ouvir,
-      parar: pararFala,
+      ouvirOuPausar,
+      leitura,
+      parar,
     }),
-    [preferencias, anunciar, ouvir, escrever],
+    [preferencias, anunciar, ouvir, ouvirOuPausar, leitura, parar, escrever],
   )
 
   return (
     <AcessibilidadeContexto.Provider value={valor}>
       {children}
+      {leitura && (
+        <BarraDeLeitura
+          leitura={leitura}
+          aoPausarOuContinuar={leitura.estado === 'lendo' ? pausar : continuar}
+          aoParar={parar}
+        />
+      )}
       {semVoz && (
         <div className="aviso-voz" role="note">
           <p>{AVISO_SEM_VOZ}</p>
@@ -197,12 +268,74 @@ export function BarraDeAcessibilidade() {
   )
 }
 
-export function BotaoOuvir({ texto, rotulo = 'Ouvir' }: { texto: string; rotulo?: string }) {
-  const { ouvir } = useAcessibilidade()
+/** Rola a tela de volta até o botão que começou a leitura e põe o foco nele. */
+function voltarAoTrecho(id: string) {
+  const alvo = document.getElementById(`leitura-${id.replace(/[^\w-]/g, '')}`)
+  if (!alvo) return
+  const calmo = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  alvo.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' })
+  alvo.focus({ preventScroll: true })
+}
+
+/** Barra fixa enquanto algo é lido: pausar ou continuar, parar e voltar ao trecho. */
+function BarraDeLeitura({
+  leitura,
+  aoPausarOuContinuar,
+  aoParar,
+}: {
+  leitura: Leitura
+  aoPausarOuContinuar: () => void
+  aoParar: () => void
+}) {
+  const lendo = leitura.estado === 'lendo'
   return (
-    <button type="button" className="botao botao-linha" onClick={() => ouvir(texto)}>
-      <Icone nome="ouvir" />
-      {rotulo}
+    <section className="barra-leitura" aria-label="Leitura em voz alta">
+      <p className="barra-leitura-texto">
+        <span className="barra-leitura-estado">{lendo ? 'Lendo agora' : 'Pausado'}</span>
+        <span className="barra-leitura-rotulo">{leitura.rotulo}</span>
+      </p>
+      <button type="button" className="botao botao-principal botao-pequeno" onClick={aoPausarOuContinuar}>
+        <Icone nome={lendo ? 'pausar' : 'continuar'} />
+        {lendo ? 'Pausar' : 'Continuar'}
+      </button>
+      <button type="button" className="botao botao-linha botao-pequeno" onClick={aoParar}>
+        <Icone nome="parar" />
+        Parar
+      </button>
+      <button type="button" className="botao botao-linha botao-pequeno" onClick={() => voltarAoTrecho(leitura.id)}>
+        Voltar ao trecho
+      </button>
+    </section>
+  )
+}
+
+/**
+ * Estado de um botão de ouvir: rótulo e ícone mudam para Pausar/Continuar
+ * enquanto é ele que está lendo.
+ */
+export function useBotaoDeLeitura(id: string, texto: string, rotulo: string) {
+  const { leitura, ouvirOuPausar } = useAcessibilidade()
+  const estado = leitura?.id === id ? leitura.estado : null
+  return {
+    estado,
+    icone: (estado === 'lendo' ? 'pausar' : estado === 'pausada' ? 'continuar' : 'ouvir') as
+      | 'pausar'
+      | 'continuar'
+      | 'ouvir',
+    acao: estado === 'lendo' ? 'Pausar' : estado === 'pausada' ? 'Continuar' : null,
+    aoClicar: () => ouvirOuPausar(id, texto, rotulo),
+  }
+}
+
+export function BotaoOuvir({ texto, rotulo = 'Ouvir' }: { texto: string; rotulo?: string }) {
+  const id = useId()
+  const nome = rotulo.replace(/^Ouvir\s*/i, '') || 'esta página'
+  const botao = useBotaoDeLeitura(id, texto, nome.charAt(0).toUpperCase() + nome.slice(1))
+  return (
+    <button id={`leitura-${id.replace(/[^\w-]/g, '')}`} type="button" className="botao botao-linha" onClick={botao.aoClicar}>
+      <Icone nome={botao.icone} />
+      {botao.acao ?? rotulo}
+      {botao.acao && <span className="sr-only"> a leitura</span>}
     </button>
   )
 }

@@ -140,3 +140,13 @@ currently renders the central.
   add a notice without an end time.
 - **Speech**: `textoParaFala` expands c/, und, g, ml…; `notaDaVoz` picks the most
   natural pt-BR system voice. Item phrases are sentences, not labels.
+- **Reading is a sentence queue** (`iniciarLeitura`/`pausarLeitura`/
+  `continuarLeitura`/`pararLeitura` in `app/lib/speech.ts`): pause cancels and
+  keeps the sentence index, resume restarts that sentence (native pause() is
+  unreliable on Android, and Chrome cuts long utterances). Speak buttons use
+  `useBotaoDeLeitura` so they turn into Pausar/Continuar, and a "Lendo agora"
+  bar offers Pausar/Continuar, Parar and "Voltar ao trecho". Changing screens
+  stops the reading. The sem-mesa edition also has a "Voltar" button on top.
+- **Reservations have two types**: salão para evento (the salão lock applies)
+  and mesa para almoço ou jantar (`tipo: 'mesa'`, no salão, optional arrival
+  time 11h–23h30, never takes the `ocupacao` lock).

@@ -5,6 +5,7 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useRouter,
   useRouterState,
 } from '@tanstack/react-router'
 import {
@@ -16,7 +17,7 @@ import {
 // Cada edição carrega o seu visual: a sem mesa usa a identidade âmbar.
 import cssAmbar from '~/styles-ambar.css?url'
 import cssClassico from '~/styles-classico.css?url'
-import { Sun } from 'lucide-react'
+import { ArrowLeft, Sun } from 'lucide-react'
 import { Icone, type NomeDoIcone } from '~/components/Icone'
 import { SEM_MESA } from '~/edicao'
 import { TEXTOS } from '~/lib/reclamacoes'
@@ -149,8 +150,21 @@ function Conteudo() {
     if (tela) registrar(`visita.${tela}`)
   }, [pathname])
 
+  // Voltar para a tela anterior (a edição sem mesa mostra o botão no alto).
+  const router = useRouter()
+  const voltar = () => {
+    if (router.history.canGoBack()) router.history.back()
+    else router.navigate({ to: '/' })
+  }
+
   return (
     <main id="conteudo" ref={principal} tabIndex={-1} className="conteudo">
+      {SEM_MESA && pathname && pathname !== '/' && (
+        <button type="button" className="botao-voltar" onClick={voltar}>
+          <ArrowLeft className="icone" strokeWidth={1.75} aria-hidden="true" />
+          Voltar
+        </button>
+      )}
       <Outlet />
       <footer className="rodape">
         <p>Cabana do Sol · Desde 1994 · Litorânea e Ponta do Farol, São Luís</p>

@@ -2,6 +2,8 @@
 // rotas de API do servidor. Tudo puro (sem rede, sem DOM) para ser testado direto.
 import { ehUnidade, nomeUnidade, type UnidadeId } from './chamados'
 
+const nomeUnidadeCurta = nomeUnidade
+
 export const PERIODOS = [
   { id: 'almoco', nome: 'Almoço' },
   { id: 'jantar', nome: 'Jantar' },
@@ -26,12 +28,24 @@ export interface Salao {
   criadoEm: number
 }
 
+export type TipoDeReserva = 'evento' | 'mesa'
+
+export const TIPOS_DE_RESERVA: { id: TipoDeReserva; nome: string; descricao: string }[] = [
+  { id: 'evento', nome: 'Salão para evento', descricao: 'Aniversários, casamentos, confraternizações e reuniões.' },
+  { id: 'mesa', nome: 'Mesa para almoço ou jantar', descricao: 'Guarde a sua mesa para comer no restaurante.' },
+]
+
 export type StatusReserva = 'pendente' | 'confirmada' | 'recusada' | 'cancelada'
 
 export interface Reserva {
   id: string
+  /** "mesa": almoço ou jantar, sem salão. Sem o campo, é reserva de salão para evento. */
+  tipo?: TipoDeReserva
+  /** Vazio na reserva de mesa. */
   salaoId: string
   salaoNome: string
+  /** Horário previsto de chegada (HH:MM), opcional, só na reserva de mesa. */
+  horario?: string
   unidade: UnidadeId
   /** AAAA-MM-DD */
   data: string
@@ -250,8 +264,22 @@ export function fraseDoSalao(salao: Salao, ocupado?: boolean): string {
   return partes.join(' ')
 }
 
+/** "às 19h30", para a voz e para a tela. */
+export const horarioFalado = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number)
+  return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
+}
+
+/** Título curto de uma reserva: o salão, ou "Mesa para 4 pessoas". */
+export const tituloDaReserva = (r: Pick<Reserva, 'tipo' | 'salaoNome' | 'pessoas'>) =>
+  r.tipo === 'mesa' ? `Mesa para ${pessoasPorExtenso(r.pessoas)}` : r.salaoNome
+
 export function fraseDaReserva(reserva: Reserva): string {
-  const base = `Reserva do ${comSalao(reserva.salaoNome)}, unidade ${nomeUnidade(reserva.unidade)}, ${dataPorExtenso(reserva.data)}, no ${nomePeriodo(reserva.periodo).toLowerCase()}, para ${pessoasPorExtenso(reserva.pessoas)}.`
+  const quando = `${dataPorExtenso(reserva.data)}, no ${nomePeriodo(reserva.periodo).toLowerCase()}${reserva.horario ? `, por volta das ${horarioFalado(reserva.horario)}` : ''}`
+  const base =
+    reserva.tipo === 'mesa'
+      ? `Reserva de mesa para ${pessoasPorExtenso(reserva.pessoas)}, unidade ${nomeUnidade(reserva.unidade)}, ${quando}.`
+      : `Reserva do ${comSalao(reserva.salaoNome)}, unidade ${nomeUnidade(reserva.unidade)}, ${quando}, para ${pessoasPorExtenso(reserva.pessoas)}.`
   switch (reserva.status) {
     case 'pendente':
       return `${base} Pedido enviado. A reserva só vale depois que a equipe confirmar.`
@@ -265,5 +293,36 @@ export function fraseDaReserva(reserva: Reserva): string {
 }
 
 export function fraseDaReservaParaEquipe(reserva: Reserva): string {
+  if (reserva.tipo === 'mesa') {
+    return `${reserva.nome} pede mesa para ${pessoasPorExtenso(reserva.pessoas)}, ${nomeUnidadeCurta(reserva.unidade)}, ${dataPorExtenso(reserva.data)}, ${nomePeriodo(reserva.periodo).toLowerCase()}${reserva.horario ? ` às ${horarioFalado(reserva.horario)}` : ''}.`
+  }
   return `${reserva.nome} pede o ${comSalao(reserva.salaoNome)}, ${dataPorExtenso(reserva.data)}, ${nomePeriodo(reserva.periodo).toLowerCase()}, ${pessoasPorExtenso(reserva.pessoas)}.`
+}
+
+export type NovaReservaDeMesa = Pick<
+  Reserva,
+  'unidade' | 'data' | 'periodo' | 'horario' | 'pessoas' | 'nome' | 'telefone' | 'observacao'
+> & { tipo: 'mesa' }
+
+/**
+ * Reserva de mesa: sem salão, sem limite de lugares (a equipe confirma).
+ * O horário é opcional e fica dentro do funcionamento (11h à meia-noite).
+ */
+export function validarReservaDeMesa(corpo: unknown, hoje: string): Resultado<NovaReservaDeMesa> {
+  if (typeof corpo !== 'object' || corpo === null) return { ok: false, erro: 'Pedido inválido.' }
+  const c = corpo as Record<string, unknown>
+  if (!ehUnidade(c.unidade)) return { ok: false, erro: 'Escolha a unidade.', campo: 'unidade' }
+  let horario: string | undefined
+  if (typeof c.horario === 'string' && c.horario.trim()) {
+    const achado = c.horario.trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/)
+    if (!achado || Number(achado[1]) < 11) {
+      return { ok: false, erro: 'Escolha um horário entre 11h e meia-noite, ou deixe em branco.', campo: 'horario' }
+    }
+    horario = c.horario.trim()
+  }
+  // As outras regras (data, período, pessoas, nome, telefone) são as mesmas da reserva de salão.
+  const comum = validarReserva({ ...c, salaoId: '' }, { capacidade: null, nome: '' }, hoje)
+  if (!comum.ok) return comum
+  const { salaoId: _s, ...dados } = comum.dados
+  return { ok: true, dados: { ...dados, tipo: 'mesa', unidade: c.unidade, horario } }
 }

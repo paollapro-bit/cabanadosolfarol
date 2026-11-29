@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { hojeNoMaranhao, reservaEmAberto, validarReserva } from '~/lib/reservas'
+import { hojeNoMaranhao, reservaEmAberto, validarReserva, validarReservaDeMesa } from '~/lib/reservas'
 import { erro, iguais, json } from '~/server/armazenamento'
 import {
   gravarReserva,
@@ -24,7 +24,25 @@ export const Route = createFileRoute('/api/reservas')({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const corpo = (await request.json().catch(() => null)) as { salaoId?: unknown } | null
+        const corpo = (await request.json().catch(() => null)) as { salaoId?: unknown; tipo?: unknown } | null
+        // Mesa para almoço ou jantar: sem salão e sem trava de data (várias mesas por período).
+        if (corpo?.tipo === 'mesa') {
+          const mesa = validarReservaDeMesa(corpo, hojeNoMaranhao())
+          if (!mesa.ok) return json({ erro: mesa.erro, campo: mesa.campo }, 400)
+          const agora = Date.now()
+          const registro: RegistroDeReserva = {
+            ...mesa.dados,
+            id: crypto.randomUUID(),
+            salaoId: '',
+            salaoNome: 'Mesa',
+            status: 'pendente',
+            criadoEm: agora,
+            atualizadoEm: agora,
+            segredo: crypto.randomUUID(),
+          }
+          await gravarReserva(registro)
+          return json({ reserva: reservaPublica(registro), segredo: registro.segredo }, 201)
+        }
         const salao = typeof corpo?.salaoId === 'string' ? await lerSalao(corpo.salaoId) : null
         if (!salao || !salao.ativo) return erro('Este salão não está disponível para reserva.', 404)
         const validacao = validarReserva(corpo, salao, hojeNoMaranhao())
@@ -60,7 +78,7 @@ export const Route = createFileRoute('/api/reservas')({
         const registro = await reservaAutorizada(request)
         if (!registro) return erro('Reserva não encontrada.', 404)
         if (reservaEmAberto(registro)) {
-          if (registro.status === 'confirmada') await liberarVaga(registro)
+          if (registro.status === 'confirmada' && registro.tipo !== 'mesa') await liberarVaga(registro)
           registro.status = 'cancelada'
           registro.atualizadoEm = Date.now()
           await gravarReserva(registro)

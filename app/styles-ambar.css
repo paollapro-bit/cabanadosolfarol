@@ -1019,3 +1019,100 @@ a.acao {
   background: color-mix(in srgb, var(--erro) 12%, var(--cartao));
   color: var(--erro);
 }
+
+/* Barra "Lendo agora", acima da barra de baixo. */
+.barra-leitura {
+  position: fixed;
+  z-index: 45;
+  left: max(0.75rem, env(safe-area-inset-left, 0px));
+  right: max(0.75rem, env(safe-area-inset-right, 0px));
+  bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px));
+  max-width: 42rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--raio);
+  background: var(--cartao);
+  border: var(--contorno);
+  box-shadow: 0 16px 40px -18px rgb(60 35 15 / 0.45);
+}
+.barra-leitura-texto {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+.barra-leitura-estado {
+  font-size: 0.7rem;
+  font-weight: 560;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--marca);
+}
+.barra-leitura-rotulo {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.botao-ouvir-item[data-estado] {
+  background: var(--marca);
+  color: var(--sobre-marca);
+}
+
+.botao-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  min-height: 2.75rem;
+  margin-bottom: -1rem;
+  padding: 0.35rem 0.9rem 0.35rem 0.6rem;
+  border: var(--contorno);
+  border-radius: 999px;
+  background: var(--cartao);
+  color: var(--tinta);
+  font: inherit;
+  font-weight: 560;
+  font-size: 0.92rem;
+  box-shadow: var(--sombra);
+  cursor: pointer;
+}
+.botao-voltar svg.icone {
+  color: var(--marca);
+}
+
+.opcoes-grandes {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 34rem) {
+  .opcoes-grandes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.opcoes-grandes .opcao span {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  text-align: left;
+  gap: 0.15rem;
+  min-height: 4.5rem;
+  padding: 0.8rem 1rem 0.8rem 2.2rem;
+  position: relative;
+}
+.opcoes-grandes .opcao span::before {
+  position: absolute;
+  left: 0.9rem;
+  top: 1.15rem;
+}
+.opcoes-grandes small {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+.opcoes-grandes .opcao input {
+  z-index: 1;
+}

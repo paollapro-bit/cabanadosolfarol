@@ -36,7 +36,7 @@ describe('relatório', () => {
   })
   it('gera planilha', () => {
     const csv = relatorioEmCsv(grupos, '2026-11-01', '2026-11-30')
-    expect(csv).toContain('Reservas;"Pedido de reserva enviado";5')
+    expect(csv).toContain('Reservas;"Pedido de reserva de salão enviado";5')
     expect(csv).toContain('Delivery;"Ligou para (98) 3235-2586";2')
   })
 })

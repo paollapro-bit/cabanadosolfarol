@@ -806,3 +806,74 @@ a.acao {
   font-weight: 700;
   color: var(--erro);
 }
+
+.barra-leitura {
+  position: fixed;
+  z-index: 45;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  max-width: 42rem;
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 1rem;
+  background: var(--cartao);
+  border: 3px solid var(--tinta);
+}
+.barra-leitura-texto {
+  flex: 1 1 10rem;
+  min-width: 0;
+  display: grid;
+}
+.barra-leitura-estado {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--marca);
+}
+.barra-leitura-rotulo {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.botao-pequeno {
+  min-height: 2.75rem;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.opcoes-grandes {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 34rem) {
+  .opcoes-grandes {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.opcoes-grandes .opcao span {
+  display: grid;
+  justify-content: start;
+  justify-items: start;
+  text-align: left;
+  gap: 0.15rem;
+  min-height: 4.5rem;
+  padding: 0.8rem 1rem 0.8rem 2.2rem;
+  position: relative;
+}
+.opcoes-grandes .opcao span::before {
+  position: absolute;
+  left: 0.9rem;
+  top: 1.15rem;
+}
+.opcoes-grandes small {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: var(--tinta-suave);
+}
+.opcoes-grandes .opcao input {
+  z-index: 1;
+}

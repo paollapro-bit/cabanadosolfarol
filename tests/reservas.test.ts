@@ -3,6 +3,9 @@ import {
   dataPorExtenso,
   ehData,
   fraseDaReserva,
+  fraseDaReservaParaEquipe,
+  tituloDaReserva,
+  validarReservaDeMesa,
   fraseDoSalao,
   hojeNoMaranhao,
   podeMudarReserva,
@@ -163,5 +166,29 @@ describe('frases faladas', () => {
       'Reserva do salão Varanda, unidade Litorânea, sábado, 21 de novembro de 2026, no jantar, para 30 pessoas. Pedido enviado. A reserva só vale depois que a equipe confirmar.',
     )
     expect(fraseDaReserva({ ...reserva, status: 'confirmada' })).toContain('confirmada pela equipe')
+  })
+})
+
+describe('reserva de mesa', () => {
+  const pedidoMesa = { tipo: 'mesa', unidade: 'litoranea', data: '2026-11-21', periodo: 'jantar', horario: '19:30', pessoas: '4', nome: 'Ana', telefone: '98999991234' }
+  it('aceita sem salão e com horário opcional', () => {
+    expect(validarReservaDeMesa(pedidoMesa, hoje)).toMatchObject({ ok: true, dados: { tipo: 'mesa', unidade: 'litoranea', horario: '19:30', pessoas: 4 } })
+    expect(validarReservaDeMesa({ ...pedidoMesa, horario: '' }, hoje)).toMatchObject({ ok: true, dados: { horario: undefined } })
+  })
+  it('aponta o problema', () => {
+    expect(validarReservaDeMesa({ ...pedidoMesa, unidade: 'x' }, hoje)).toMatchObject({ campo: 'unidade' })
+    expect(validarReservaDeMesa({ ...pedidoMesa, horario: '09:00' }, hoje)).toMatchObject({ campo: 'horario' })
+    expect(validarReservaDeMesa({ ...pedidoMesa, telefone: '123' }, hoje)).toMatchObject({ campo: 'telefone' })
+  })
+  it('fala a reserva de mesa', () => {
+    const r: Reserva = {
+      id: 'r2', tipo: 'mesa', salaoId: '', salaoNome: 'Mesa', unidade: 'litoranea', data: '2026-11-21', periodo: 'jantar',
+      horario: '19:30', pessoas: 4, nome: 'Ana', telefone: '98999991234', status: 'pendente', criadoEm: 1, atualizadoEm: 1,
+    }
+    expect(fraseDaReserva(r)).toBe(
+      'Reserva de mesa para 4 pessoas, unidade Litorânea, sábado, 21 de novembro de 2026, no jantar, por volta das 19h30. Pedido enviado. A reserva só vale depois que a equipe confirmar.',
+    )
+    expect(tituloDaReserva(r)).toBe('Mesa para 4 pessoas')
+    expect(fraseDaReservaParaEquipe(r)).toBe('Ana pede mesa para 4 pessoas, Litorânea, sábado, 21 de novembro de 2026, jantar às 19h30.')
   })
 })

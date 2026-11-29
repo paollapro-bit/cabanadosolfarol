@@ -81,7 +81,10 @@ function montarCatalogo(): Map<string, Evento> {
   }
 
   add('reservas.abrir-formulario', 'reservas', 'Tocou em Reservar um salão')
-  add('reservas.pedido-enviado', 'reservas', 'Pedido de reserva enviado')
+  add('reservas.pedido-enviado', 'reservas', 'Pedido de reserva de salão enviado')
+  add('reservas.mesa-enviada', 'reservas', 'Pedido de reserva de mesa enviado')
+  add('reservas.tipo.evento', 'reservas', 'Escolheu reservar salão para evento')
+  add('reservas.tipo.mesa', 'reservas', 'Escolheu reservar mesa')
   add('cardapio.ouvir-item', 'cardapio', 'Ouviu um prato')
   add('cardapio.ouvir-secao', 'cardapio', 'Ouviu uma seção inteira')
   add('cardapio.busca', 'cardapio', 'Procurou um prato ou bebida')

@@ -1,10 +1,13 @@
-import { ArrowUpRight, BellRing, Bike, BookOpen, CalendarDays, House, MapPin, Phone, Volume2 } from 'lucide-react'
+import { ArrowUpRight, BellRing, Bike, BookOpen, CalendarDays, House, MapPin, Pause, Phone, Play, Square, Volume2 } from 'lucide-react'
 import { SEM_MESA } from '~/edicao'
 
 // Cada edição tem o seu visual: a completa mantém os emojis de sempre; a sem
 // mesa usa ícones de traço fino. Este componente escolhe sozinho.
 const ICONES = {
   ouvir: { emoji: '🔊', Svg: Volume2 },
+  pausar: { emoji: '⏸️', Svg: Pause },
+  continuar: { emoji: '▶️', Svg: Play },
+  parar: { emoji: '⏹️', Svg: Square },
   telefone: { emoji: '📞', Svg: Phone },
   externo: { emoji: '↗', Svg: ArrowUpRight },
   inicio: { emoji: '🏠', Svg: House },

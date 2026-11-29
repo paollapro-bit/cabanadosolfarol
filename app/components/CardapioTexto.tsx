@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Volume2 } from 'lucide-react'
-import { useAcessibilidade } from './Acessibilidade'
+import { Pause, Play, Volume2 } from 'lucide-react'
+import { useAcessibilidade, useBotaoDeLeitura } from './Acessibilidade'
 import { CARDAPIOS_EM_TEXTO } from '~/data/atendimento'
 import { lerCardapioEmTexto } from '~/lib/api'
 import { registrar } from '~/lib/registrar'
@@ -14,6 +14,8 @@ import {
   precoNaTela,
   semAcento,
   type CardapioEmTexto,
+  type ItemDoCardapio,
+  type Secao,
 } from '~/lib/cardapioTexto'
 
 const idDe = (prefixo: string, texto: string) => `${prefixo}-${semAcento(texto).replace(/[^a-z0-9]+/g, '-')}`
@@ -29,7 +31,7 @@ export function CardapioTexto({
   /** Cardápio aberto de início (restaurante, happy-cafe, happy-hour). */
   fonteInicial?: string
 }) {
-  const { anunciar, ouvir } = useAcessibilidade()
+  const { anunciar } = useAcessibilidade()
   const [cardapio, setCardapio] = useState<CardapioEmTexto | null>(null)
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
@@ -198,13 +200,7 @@ export function CardapioTexto({
                   <h3 id={idSecao} className={s.nome === g.nome ? 'sr-only' : undefined}>
                     {s.nome}
                   </h3>
-                  <button type="button" className="botao botao-linha botao-pequeno" onClick={() => {
-                      registrar('cardapio.ouvir-secao')
-                      ouvir(fraseDaSecao(s))
-                    }}>
-                    <Volume2 className="icone" strokeWidth={1.75} aria-hidden="true" />
-                    Ouvir<span className="sr-only"> a seção {s.nome}</span>
-                  </button>
+                  <BotaoOuvirSecao id={`${fonte}-${idSecao}`} secao={s} />
                 </div>
                 {s.nota && <p className="nota-da-secao">{s.nota}</p>}
                 <ul className="itens-do-cardapio">
@@ -226,13 +222,7 @@ export function CardapioTexto({
                           Serve {item.pessoas} {item.pessoas === 1 ? 'pessoa' : 'pessoas'}
                         </p>
                       )}
-                      <button type="button" className="botao-ouvir-item" onClick={() => {
-                          registrar('cardapio.ouvir-item')
-                          ouvir(fraseDoItem(item))
-                        }}>
-                        <Volume2 className="icone" strokeWidth={1.75} aria-hidden="true" />
-                        <span className="sr-only">Ouvir {item.nome}</span>
-                      </button>
+                      <BotaoOuvirItem id={`${fonte}-${idSecao}-${i}`} item={item} />
                     </li>
                   ))}
                 </ul>
@@ -242,5 +232,53 @@ export function CardapioTexto({
         </section>
       ))}
     </section>
+  )
+}
+
+const IconeDeLeitura = ({ icone }: { icone: 'ouvir' | 'pausar' | 'continuar' }) => {
+  const Svg = icone === 'pausar' ? Pause : icone === 'continuar' ? Play : Volume2
+  return <Svg className="icone" strokeWidth={1.75} aria-hidden="true" />
+}
+
+/** O id no DOM deixa a barra "Lendo agora" voltar até este botão. */
+export const idNoDom = (id: string) => `leitura-${id.replace(/[^\w-]/g, '')}`
+
+function BotaoOuvirSecao({ id, secao }: { id: string; secao: Secao }) {
+  const botao = useBotaoDeLeitura(id, fraseDaSecao(secao), secao.nome)
+  return (
+    <button
+      id={idNoDom(id)}
+      type="button"
+      className="botao botao-linha botao-pequeno"
+      onClick={() => {
+        if (!botao.estado) registrar('cardapio.ouvir-secao')
+        botao.aoClicar()
+      }}
+    >
+      <IconeDeLeitura icone={botao.icone} />
+      {botao.acao ?? 'Ouvir'}
+      <span className="sr-only"> {botao.acao ? 'a leitura da' : 'a'} seção {secao.nome}</span>
+    </button>
+  )
+}
+
+function BotaoOuvirItem({ id, item }: { id: string; item: ItemDoCardapio }) {
+  const botao = useBotaoDeLeitura(id, fraseDoItem(item), item.nome)
+  return (
+    <button
+      id={idNoDom(id)}
+      type="button"
+      className="botao-ouvir-item"
+      data-estado={botao.estado ?? undefined}
+      onClick={() => {
+        if (!botao.estado) registrar('cardapio.ouvir-item')
+        botao.aoClicar()
+      }}
+    >
+      <IconeDeLeitura icone={botao.icone} />
+      <span className="sr-only">
+        {botao.acao ?? 'Ouvir'} {item.nome}
+      </span>
+    </button>
   )
 }
