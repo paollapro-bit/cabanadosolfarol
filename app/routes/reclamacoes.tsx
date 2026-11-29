@@ -7,7 +7,8 @@ import { guardar, lerGuardado } from '~/lib/guardado'
 import { registrar } from '~/lib/registrar'
 import { SEM_MESA } from '~/edicao'
 import {
-  ASSUNTOS,
+  ASSUNTOS_DA_EDICAO,
+  TEXTOS,
   fraseDaReclamacao,
   MENSAGEM_MAXIMA_RECLAMACAO,
   nomeAssunto,
@@ -18,7 +19,7 @@ import {
 } from '~/lib/reclamacoes'
 
 export const Route = createFileRoute('/reclamacoes')({
-  head: () => ({ meta: [{ title: 'Reclamações · Cabana do Sol' }] }),
+  head: () => ({ meta: [{ title: `${TEXTOS.titulo} · Cabana do Sol` }] }),
   component: Reclamacoes,
 })
 
@@ -31,8 +32,7 @@ interface Acompanhada {
   reclamacao?: Reclamacao
 }
 
-const INTRO =
-  'Reclamações. Sentimos muito que algo não saiu como deveria. Escolha a unidade e o assunto, e conte o que aconteceu. A gerência lê todas as mensagens. O nome é opcional. Se quiser resposta, marque a opção e deixe um telefone ou e-mail. Ao enviar, você recebe um número de protocolo.'
+const INTRO = TEXTOS.introFalada
 
 function Reclamacoes() {
   const { anunciar } = useAcessibilidade()
@@ -93,7 +93,7 @@ function Reclamacoes() {
       setMensagem('')
       setContato('')
       setQuerResposta(false)
-      anunciar(`Reclamação enviada. ${fraseDaReclamacao(reclamacao)}`)
+      anunciar(`${TEXTOS.enviado} ${fraseDaReclamacao(reclamacao)}`)
       window.setTimeout(() => tituloMinhas.current?.focus(), 80)
     } catch (e) {
       falhar(e instanceof Error ? e.message : 'Não foi possível enviar.', e instanceof ErroDeApi ? e.campo : undefined)
@@ -110,10 +110,8 @@ function Reclamacoes() {
     <div className="tela">
       <section aria-labelledby="titulo-pagina">
         <p className="sobrancelha">Sua opinião</p>
-        <h1 id="titulo-pagina">Reclamações</h1>
-        <p className="intro">
-          Sentimos muito que algo não saiu como deveria. Conte para a gente: a gerência lê todas as mensagens.
-        </p>
+        <h1 id="titulo-pagina">{TEXTOS.titulo}</h1>
+        <p className="intro">{TEXTOS.intro}</p>
         <div className="acoes">
           <BotaoOuvir texto={INTRO} rotulo="Ouvir como funciona" />
           {!SEM_MESA && (
@@ -127,7 +125,7 @@ function Reclamacoes() {
       {visiveis.length > 0 && (
         <section aria-labelledby="titulo-minhas">
           <h2 id="titulo-minhas" ref={tituloMinhas} tabIndex={-1}>
-            Suas reclamações
+            {TEXTOS.seus}
           </h2>
           <ul className="lista">
             {visiveis.map(({ id, reclamacao: r }) => (
@@ -155,7 +153,7 @@ function Reclamacoes() {
       )}
 
       <form className="cartao" onSubmit={enviar} noValidate aria-labelledby="titulo-form">
-        <h2 id="titulo-form">{visiveis.length ? 'Enviar outra reclamação' : 'O que aconteceu?'}</h2>
+        <h2 id="titulo-form">{visiveis.length ? TEXTOS.outro : TEXTOS.primeiro}</h2>
         <fieldset className="campo">
           <legend className="legenda">Unidade</legend>
           <div className="opcoes">
@@ -184,7 +182,7 @@ function Reclamacoes() {
             aria-describedby={descreve('assunto')}
           >
             <option value="">Escolha o assunto</option>
-            {ASSUNTOS.map((a) => (
+            {ASSUNTOS_DA_EDICAO.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.nome}
               </option>
@@ -192,7 +190,7 @@ function Reclamacoes() {
           </select>
         </div>
         <div className="campo">
-          <label htmlFor="reclamacao-mensagem">Conte o que aconteceu</label>
+          <label htmlFor="reclamacao-mensagem">{TEXTOS.rotuloMensagem}</label>
           <textarea
             id="reclamacao-mensagem"
             rows={5}
@@ -203,7 +201,7 @@ function Reclamacoes() {
             aria-describedby={descreve('mensagem', 'reclamacao-dica-mensagem')}
           />
           <p id="reclamacao-dica-mensagem" className="dica">
-            Se puder, diga o dia, o horário e a mesa. {mensagem.length} de {MENSAGEM_MAXIMA_RECLAMACAO} caracteres.
+            {TEXTOS.dicaMensagem} {mensagem.length} de {MENSAGEM_MAXIMA_RECLAMACAO} caracteres.
           </p>
         </div>
         <div className="campo">
@@ -238,7 +236,7 @@ function Reclamacoes() {
             aria-describedby={descreve('contato', 'reclamacao-dica-contato')}
           />
           <p id="reclamacao-dica-contato" className="dica">
-            Usado só para responder a esta reclamação.
+            {TEXTOS.dicaContato}
           </p>
         </div>
         {erro && (
@@ -247,7 +245,7 @@ function Reclamacoes() {
           </p>
         )}
         <button type="submit" className="botao botao-principal" aria-disabled={enviando}>
-          Enviar reclamação
+          {TEXTOS.enviar}
         </button>
       </form>
     </div>

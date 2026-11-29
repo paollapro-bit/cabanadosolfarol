@@ -120,3 +120,8 @@ currently renders the central.
   `demo/main.tsx`. Use `<Icone nome=… />` (`app/components/Icone.tsx`) for any
   icon shared by both editions; it draws the emoji or the line icon. The owner
   asked to keep the completa look unchanged for now.
+- **In sem-mesa the complaints area is "Deixe seu feedback"** (owner's wording)
+  and also offers Elogio and Sugestão as subjects. All its words live in
+  `TEXTOS` in `app/lib/reclamacoes.ts`, one set per edition (feedback is
+  masculine: "Recebido", "Resolvido"); routes and ids keep the `reclamacao`
+  names.

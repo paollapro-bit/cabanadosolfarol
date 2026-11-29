@@ -10,6 +10,7 @@ import {
   nomeAssunto,
   protocolo,
   ROTULO_RECLAMACAO,
+  TEXTOS,
   type Reclamacao,
   type StatusReclamacao,
 } from '~/lib/reclamacoes'
@@ -17,10 +18,10 @@ import { formatarTelefone } from '~/lib/reservas'
 
 export const Route = createFileRoute('/equipe/reclamacoes')({
   head: () => ({
-    meta: [{ title: 'Reclamações · Painel da equipe' }, { name: 'robots', content: 'noindex' }],
+    meta: [{ title: `${TEXTOS.aba} · Painel da equipe` }, { name: 'robots', content: 'noindex' }],
   }),
   component: () => (
-    <PainelDaEquipe titulo="Reclamações dos clientes">
+    <PainelDaEquipe titulo={TEXTOS.tituloEquipe}>
       <ReclamacoesDaEquipe />
     </PainelDaEquipe>
   ),
@@ -31,14 +32,14 @@ const INTERVALO_MS = 30000
 const GRUPOS: { status: StatusReclamacao; titulo: (n: number) => string; vazio: string }[] = [
   {
     status: 'recebida',
-    titulo: (n) => (n === 1 ? '1 reclamação nova' : `${n} reclamações novas`),
-    vazio: 'Nenhuma reclamação nova.',
+    titulo: TEXTOS.novos,
+    vazio: TEXTOS.semNovos,
   },
   { status: 'em_analise', titulo: (n) => `Em análise (${n})`, vazio: 'Nenhuma em análise.' },
   {
     status: 'resolvida',
-    titulo: (n) => `Resolvidas (${n})`,
-    vazio: 'Nenhuma resolvida nos últimos 90 dias.',
+    titulo: TEXTOS.resolvidos,
+    vazio: TEXTOS.semResolvidos,
   },
 ]
 
@@ -86,7 +87,7 @@ function ReclamacoesDaEquipe() {
   if (lista === null) {
     return (
       <section>
-        <h2>Carregando reclamações…</h2>
+        <h2>{TEXTOS.carregando}</h2>
       </section>
     )
   }

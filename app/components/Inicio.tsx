@@ -3,10 +3,11 @@ import { ArrowRight, Bike, BookOpen, CalendarDays, MapPin } from 'lucide-react'
 import { BotaoOuvir } from './Acessibilidade'
 import { ListaDeCanais } from './Canais'
 import { canaisDoGrupo } from '~/data/atendimento'
+import { TEXTOS } from '~/lib/reclamacoes'
 import { registrar } from '~/lib/registrar'
 
 const INTRO =
-  'Central do Cabana do Sol, unidades Litorânea e Ponta do Farol, em São Luís. Quatro botões: Reservas, para reservar um salão para o seu evento; Delivery, com telefones, WhatsApp e aplicativo; Cardápio, com pratos e preços que você pode ouvir; e Unidades, com endereços, horários e mapa. Mais abaixo, Sua opinião, para reclamações e avaliações.'
+  'Central do Cabana do Sol, unidades Litorânea e Ponta do Farol, em São Luís. Quatro botões: Reservas, para reservar um salão para o seu evento; Delivery, com telefones, WhatsApp e aplicativo; Cardápio, com pratos e preços que você pode ouvir; e Unidades, com endereços, horários e mapa. Mais abaixo, Sua opinião, para deixar seu feedback e avaliações.'
 
 // Em ordem de prioridade. Um botão para cada lugar: sem repetir atalhos.
 const ATALHOS = [
@@ -51,8 +52,8 @@ export function Inicio() {
       <section aria-labelledby="titulo-opiniao">
         <h2 id="titulo-opiniao">Sua opinião</h2>
         <Link to="/reclamacoes" className="acao acao-secundaria" onClick={() => registrar('opiniao.abrir-reclamacao')}>
-          <span className="acao-titulo">Fazer uma reclamação</span>
-          <span className="acao-descricao">Algo não saiu como deveria? Conte para a gerência e acompanhe a resposta.</span>
+          <span className="acao-titulo">{TEXTOS.chamada}</span>
+          <span className="acao-descricao">{TEXTOS.chamadaDescricao}</span>
         </Link>
         <ListaDeCanais canais={canaisDoGrupo('opiniao')} />
       </section>

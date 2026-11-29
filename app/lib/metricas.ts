@@ -2,6 +2,7 @@
 // que identifique o cliente. O catálogo vem dos dados do app, então um botão
 // novo em atendimento.ts já entra no relatório. Tudo puro, para ser testado.
 import { canais, cardapios, delivery, unidades } from '~/data/atendimento'
+import { TEXTOS } from './reclamacoes'
 import { somarDias } from './reservas'
 
 export const CATEGORIAS = [
@@ -34,7 +35,7 @@ function montarCatalogo(): Map<string, Evento> {
     ['delivery', 'Delivery'],
     ['cardapio', 'Cardápio'],
     ['unidades', 'Unidades'],
-    ['reclamacoes', 'Reclamações'],
+    ['reclamacoes', TEXTOS.titulo],
     ['duvidas', 'Dúvidas frequentes'],
   ]) {
     add(`visita.${tela}`, 'visitas', `Abriu a tela ${nome}`)
@@ -73,8 +74,8 @@ function montarCatalogo(): Map<string, Evento> {
   add('cardapio.ouvir-item', 'cardapio', 'Ouviu um prato')
   add('cardapio.ouvir-secao', 'cardapio', 'Ouviu uma seção inteira')
   add('cardapio.busca', 'cardapio', 'Procurou um prato ou bebida')
-  add('opiniao.abrir-reclamacao', 'opiniao', 'Tocou em Fazer uma reclamação')
-  add('opiniao.reclamacao-enviada', 'opiniao', 'Reclamação enviada')
+  add('opiniao.abrir-reclamacao', 'opiniao', TEXTOS.metricaAbrir)
+  add('opiniao.reclamacao-enviada', 'opiniao', TEXTOS.metricaEnviada)
   add('rodape.instagram', 'redes', 'Instagram (rodapé)')
   return c
 }

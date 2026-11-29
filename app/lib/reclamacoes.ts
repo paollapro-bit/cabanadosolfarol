@@ -1,8 +1,13 @@
 // Regras das reclamações dos clientes, compartilhadas entre o navegador e as
 // rotas de API. Tudo puro, para ser testado direto.
+import { SEM_MESA } from '~/edicao'
 import { ehUnidade, nomeUnidade, type UnidadeId } from './chamados'
 
+// Elogio e sugestão existem para a edição sem mesa, onde a tela é "Deixe seu
+// feedback"; a completa (reclamações) não os oferece, mas o servidor aceita.
 export const ASSUNTOS = [
+  { id: 'elogio', nome: 'Elogio' },
+  { id: 'sugestao', nome: 'Sugestão' },
   { id: 'atendimento', nome: 'Atendimento' },
   { id: 'comida', nome: 'Comida ou bebida' },
   { id: 'demora', nome: 'Demora' },
@@ -15,6 +20,76 @@ export const ASSUNTOS = [
 ] as const
 
 export type AssuntoId = (typeof ASSUNTOS)[number]['id']
+
+export const ASSUNTOS_DA_EDICAO = SEM_MESA
+  ? ASSUNTOS
+  : ASSUNTOS.filter((a) => a.id !== 'elogio' && a.id !== 'sugestao')
+
+/**
+ * As palavras desta área em cada edição: a sem mesa chama de "feedback"
+ * (masculino), a completa de "reclamação" (feminino).
+ */
+export const TEXTOS = SEM_MESA
+  ? {
+      titulo: 'Deixe seu feedback',
+      chamada: 'Deixe seu feedback',
+      chamadaDescricao: 'Elogio, sugestão ou algo que não saiu como deveria: conte para a gerência e acompanhe a resposta.',
+      intro: 'Elogio, sugestão ou algo que não saiu como deveria: conte para a gente. A gerência lê todas as mensagens.',
+      introFalada:
+        'Deixe seu feedback. Elogio, sugestão ou algo que não saiu como deveria: escolha a unidade e o assunto e escreva a sua mensagem. A gerência lê todas as mensagens. O nome é opcional. Se quiser resposta, marque a opção e deixe um telefone ou e-mail. Ao enviar, você recebe um número de protocolo.',
+      seus: 'Seus feedbacks',
+      outro: 'Enviar outro feedback',
+      primeiro: 'O que você quer contar?',
+      rotuloMensagem: 'Sua mensagem',
+      dicaMensagem: 'Se for sobre uma visita, diga o dia, o horário e a mesa.',
+      mensagemCurta: 'Escreva a sua mensagem, com pelo menos 10 caracteres.',
+      enviar: 'Enviar feedback',
+      enviado: 'Feedback enviado.',
+      dicaContato: 'Usado só para responder a este feedback.',
+      status: { recebida: 'Recebido', em_analise: 'Em análise', resolvida: 'Resolvido' },
+      falaBase: (assunto: string, unidade: string) => `Feedback, ${assunto}, unidade ${unidade}.`,
+      falaResolvida: 'Marcado como resolvido pela equipe. Obrigado por nos contar.',
+      falaEquipe: (assunto: string, unidade: string) => `Novo feedback, ${assunto}, unidade ${unidade}.`,
+      aba: 'Feedbacks',
+      tituloEquipe: 'Feedback dos clientes',
+      carregando: 'Carregando feedbacks…',
+      novos: (n: number) => (n === 1 ? '1 feedback novo' : `${n} feedbacks novos`),
+      semNovos: 'Nenhum feedback novo.',
+      resolvidos: (n: number) => `Resolvidos (${n})`,
+      semResolvidos: 'Nenhum resolvido nos últimos 90 dias.',
+      metricaAbrir: 'Tocou em Deixe seu feedback',
+      metricaEnviada: 'Feedback enviado',
+    }
+  : {
+      titulo: 'Reclamações',
+      chamada: 'Fazer uma reclamação',
+      chamadaDescricao: 'Algo não saiu como deveria? Conte para a gerência e acompanhe a resposta por aqui.',
+      intro: 'Sentimos muito que algo não saiu como deveria. Conte para a gente: a gerência lê todas as mensagens.',
+      introFalada:
+        'Reclamações. Sentimos muito que algo não saiu como deveria. Escolha a unidade e o assunto, e conte o que aconteceu. A gerência lê todas as mensagens. O nome é opcional. Se quiser resposta, marque a opção e deixe um telefone ou e-mail. Ao enviar, você recebe um número de protocolo.',
+      seus: 'Suas reclamações',
+      outro: 'Enviar outra reclamação',
+      primeiro: 'O que aconteceu?',
+      rotuloMensagem: 'Conte o que aconteceu',
+      dicaMensagem: 'Se puder, diga o dia, o horário e a mesa.',
+      mensagemCurta: 'Conte o que aconteceu, com pelo menos 10 caracteres.',
+      enviar: 'Enviar reclamação',
+      enviado: 'Reclamação enviada.',
+      dicaContato: 'Usado só para responder a esta reclamação.',
+      status: { recebida: 'Recebida', em_analise: 'Em análise', resolvida: 'Resolvida' },
+      falaBase: (assunto: string, unidade: string) => `Reclamação sobre ${assunto}, unidade ${unidade}.`,
+      falaResolvida: 'Marcada como resolvida pela equipe. Obrigado por nos contar.',
+      falaEquipe: (assunto: string, unidade: string) => `Nova reclamação, ${assunto}, unidade ${unidade}.`,
+      aba: 'Reclamações',
+      tituloEquipe: 'Reclamações dos clientes',
+      carregando: 'Carregando reclamações…',
+      novos: (n: number) => (n === 1 ? '1 reclamação nova' : `${n} reclamações novas`),
+      semNovos: 'Nenhuma reclamação nova.',
+      resolvidos: (n: number) => `Resolvidas (${n})`,
+      semResolvidos: 'Nenhuma resolvida nos últimos 90 dias.',
+      metricaAbrir: 'Tocou em Fazer uma reclamação',
+      metricaEnviada: 'Reclamação enviada',
+    }
 export type StatusReclamacao = 'recebida' | 'em_analise' | 'resolvida'
 
 export interface Reclamacao {
@@ -38,11 +113,7 @@ export const NOTA_MAXIMA = 500
 /** Reclamações resolvidas são apagadas depois disso (guardam nome e contato). */
 export const DIAS_APOS_RESOLVIDA = 90
 
-export const ROTULO_RECLAMACAO: Record<StatusReclamacao, string> = {
-  recebida: 'Recebida',
-  em_analise: 'Em análise',
-  resolvida: 'Resolvida',
-}
+export const ROTULO_RECLAMACAO: Record<StatusReclamacao, string> = TEXTOS.status
 
 export function ehAssunto(valor: unknown): valor is AssuntoId {
   return ASSUNTOS.some((a) => a.id === valor)
@@ -76,7 +147,7 @@ export function validarReclamacao(corpo: unknown): ResultadoReclamacao {
   if (!ehAssunto(c.assunto)) return { ok: false, erro: 'Escolha o assunto.', campo: 'assunto' }
   const mensagem = texto(c.mensagem)
   if (mensagem.length < MENSAGEM_MINIMA) {
-    return { ok: false, erro: 'Conte o que aconteceu, com pelo menos 10 caracteres.', campo: 'mensagem' }
+    return { ok: false, erro: TEXTOS.mensagemCurta, campo: 'mensagem' }
   }
   if (mensagem.length > MENSAGEM_MAXIMA_RECLAMACAO) {
     return { ok: false, erro: `A mensagem pode ter até ${MENSAGEM_MAXIMA_RECLAMACAO} caracteres.`, campo: 'mensagem' }
@@ -123,17 +194,17 @@ export function protocoloFalado(id: string) {
 }
 
 export function fraseDaReclamacao(r: Reclamacao) {
-  const base = `Reclamação sobre ${nomeAssunto(r.assunto).toLowerCase()}, unidade ${nomeUnidade(r.unidade)}. Protocolo ${protocoloFalado(r.id)}.`
+  const base = `${TEXTOS.falaBase(nomeAssunto(r.assunto).toLowerCase(), nomeUnidade(r.unidade))} Protocolo ${protocoloFalado(r.id)}.`
   switch (r.status) {
     case 'recebida':
-      return `${base} Recebida. A gerência vai ler a sua mensagem.${r.contato ? ' Entraremos em contato.' : ''}`
+      return `${base} ${TEXTOS.status.recebida}. A gerência vai ler a sua mensagem.${r.contato ? ' Entraremos em contato.' : ''}`
     case 'em_analise':
       return `${base} Em análise pela equipe.`
     case 'resolvida':
-      return `${base} Marcada como resolvida pela equipe. Obrigado por nos contar.`
+      return `${base} ${TEXTOS.falaResolvida}`
   }
 }
 
 export function fraseDaReclamacaoParaEquipe(r: Reclamacao) {
-  return `Nova reclamação, ${nomeAssunto(r.assunto).toLowerCase()}, unidade ${nomeUnidade(r.unidade)}.`
+  return TEXTOS.falaEquipe(nomeAssunto(r.assunto).toLowerCase(), nomeUnidade(r.unidade))
 }

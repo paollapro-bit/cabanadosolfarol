@@ -302,6 +302,8 @@ export interface Duvida {
   resposta: string
   /** Resposta na edição sem mesa; null tira a pergunta dessa edição. */
   semMesa?: string | null
+  /** Pergunta na edição sem mesa, quando muda. */
+  perguntaSemMesa?: string
 }
 
 const todasAsDuvidas: Duvida[] = [
@@ -327,8 +329,9 @@ const todasAsDuvidas: Duvida[] = [
   },
   {
     id: 'reclamacao',
+    perguntaSemMesa: 'Como deixo um elogio, uma sugestão ou uma reclamação?',
     semMesa:
-      'Na tela Início, em Sua opinião, toque em Fazer uma reclamação, ou use o link Reclamações no rodapé. Escolha a unidade e o assunto e conte o que aconteceu. O nome é opcional. Você recebe um protocolo e acompanha a resposta pela mesma tela.',
+      'Na tela Início, em Sua opinião, toque em Deixe seu feedback, ou use o link de mesmo nome no rodapé. Escolha a unidade e o assunto e escreva a sua mensagem. O nome é opcional. Você recebe um protocolo e acompanha a resposta pela mesma tela.',
     pergunta: 'Como faço uma reclamação?',
     resposta:
       'Na tela Mesa, em Sua opinião, toque em Fazer uma reclamação, ou use o link Reclamações no rodapé. Escolha a unidade e o assunto e conte o que aconteceu. O nome é opcional. Você recebe um protocolo e acompanha a resposta pela mesma tela.',
@@ -378,5 +381,5 @@ const todasAsDuvidas: Duvida[] = [
 
 /** As dúvidas da edição em uso, com o texto certo para cada edição. */
 export const duvidas: Duvida[] = todasAsDuvidas.flatMap((d) =>
-  !SEM_MESA || d.semMesa === undefined ? [d] : d.semMesa === null ? [] : [{ ...d, resposta: d.semMesa }],
+  !SEM_MESA || d.semMesa === undefined ? [d] : d.semMesa === null ? [] : [{ ...d, resposta: d.semMesa, pergunta: d.perguntaSemMesa ?? d.pergunta }],
 )

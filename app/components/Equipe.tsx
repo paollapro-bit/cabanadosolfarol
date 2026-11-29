@@ -15,6 +15,7 @@ import { ErroDeApi } from '~/lib/api'
 import { ehUnidade, UNIDADES, type UnidadeId } from '~/lib/chamados'
 import { guardar, lerGuardado } from '~/lib/guardado'
 import { SEM_MESA } from '~/edicao'
+import { TEXTOS } from '~/lib/reclamacoes'
 
 const CHAVE_PIN = 'cds-equipe-pin'
 const CHAVE_UNIDADE = 'cds-equipe-unidade'
@@ -39,7 +40,7 @@ const SECOES = [
   { to: '/equipe', rotulo: 'Chamados' },
   { to: '/equipe/reservas', rotulo: 'Reservas' },
   { to: '/equipe/saloes', rotulo: 'Salões' },
-  { to: '/equipe/reclamacoes', rotulo: 'Reclamações' },
+  { to: '/equipe/reclamacoes', rotulo: TEXTOS.aba },
   { to: '/equipe/relatorio', rotulo: 'Relatório' },
   { to: '/equipe/cardapio', rotulo: 'Cardápio' },
 ] as const

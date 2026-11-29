@@ -19,6 +19,7 @@ import cssClassico from '~/styles-classico.css?url'
 import { Sun } from 'lucide-react'
 import { Icone, type NomeDoIcone } from '~/components/Icone'
 import { SEM_MESA } from '~/edicao'
+import { TEXTOS } from '~/lib/reclamacoes'
 import { registrar } from '~/lib/registrar'
 
 export const Route = createRootRoute({
@@ -153,7 +154,7 @@ function Conteudo() {
       <footer className="rodape">
         <p>Cabana do Sol · Desde 1994 · Litorânea e Ponta do Farol, São Luís</p>
         <Link to="/duvidas">Dúvidas frequentes</Link>
-        <Link to="/reclamacoes">Reclamações</Link>
+        <Link to="/reclamacoes">{TEXTOS.titulo}</Link>
         <a
           href="https://www.instagram.com/cabanadosol/"
           target="_blank"
