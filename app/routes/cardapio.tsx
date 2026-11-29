@@ -11,8 +11,9 @@ import { urlDeIncorporacao, urlDeVisualizacao, type CardapioCanva } from '~/lib/
 
 export const Route = createFileRoute('/cardapio')({
   head: () => ({ meta: [{ title: 'Cardápio · Cabana do Sol' }] }),
-  validateSearch: (busca: Record<string, unknown>): { unidade?: UnidadeId } => ({
+  validateSearch: (busca: Record<string, unknown>): { unidade?: UnidadeId; cardapio?: string } => ({
     unidade: ehUnidade(busca.unidade) ? busca.unidade : undefined,
+    cardapio: typeof busca.cardapio === 'string' ? busca.cardapio : undefined,
   }),
   component: SEM_MESA ? CardapioSemMesa : Cardapio,
 })
@@ -46,7 +47,12 @@ function CardapioSemMesa() {
         </p>
       </section>
 
-      <CardapioTexto unidade={unidade} aoEscolherUnidade={escolher} />
+      <CardapioTexto
+        key={busca.cardapio ?? 'restaurante'}
+        unidade={unidade}
+        aoEscolherUnidade={escolher}
+        fonteInicial={busca.cardapio}
+      />
 
       <section aria-labelledby="titulo-imagens">
         <h2 id="titulo-imagens">Outros cardápios</h2>
@@ -56,7 +62,8 @@ function CardapioSemMesa() {
         </p>
         <ListaDeCanais
           canais={[
-            ...cardapios.filter((c) => c.idioma === 'en' || !c.unidade),
+            // O do Happy Hour agora está em texto acima; aqui ficam inglês e delivery.
+            ...cardapios.filter((c) => c.idioma === 'en' || c.id === 'cardapio-delivery'),
             {
               id: 'site-do-cardapio',
               titulo: 'Site do cardápio',

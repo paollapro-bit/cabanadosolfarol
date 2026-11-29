@@ -777,3 +777,32 @@ a.acao {
   font-size: 1.8rem;
   line-height: 1;
 }
+
+.item-volume {
+  font-weight: 400;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+.item-lugar {
+  grid-column: 1;
+  font-style: italic;
+  color: var(--marca);
+}
+.nota-da-secao {
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+  max-width: 38rem;
+}
+
+.aviso-delivery {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 3px solid var(--erro);
+  background: var(--cartao);
+}
+.aviso-titulo {
+  font-weight: 700;
+  color: var(--erro);
+}

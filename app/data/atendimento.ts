@@ -30,7 +30,7 @@ export const unidades: Unidade[] = [
     outrosTelefones: ['9832277761', '9832273794'],
     mapa: 'https://goo.gl/maps/q5o6iboLitR2',
     descricao:
-      'De frente para a praia de São Marcos. Quatro salões para eventos: Salão Crioulas, para até 300 pessoas; Salão VIP, de 100 a 120; Mezanino, de 30 a 40; e a Adega do Fialho, de 10 a 12. Tem também o bar, climatizado e ao ar livre.',
+      'De frente para a praia de São Marcos. Quatro salões para eventos: Salão Crioulas, para até 300 pessoas; Salão VIP, de 100 a 120; Mezanino, de 30 a 40; e a Adega do Fialho, de 10 a 12. Tem também o bar, climatizado e ao ar livre, e o Happy Hour todos os dias das 18h às 21h.',
   },
   {
     id: 'ponta-do-farol',
@@ -41,7 +41,7 @@ export const unidades: Unidade[] = [
     outrosTelefones: ['9832352586', '9832276270'],
     mapa: 'https://goo.gl/maps/ice4v8NkV5T2',
     descricao:
-      'O primeiro restaurante Cabana do Sol, perto das principais praias e hotéis da cidade. Ambiente rústico e acolhedor, com madeira, palha, plantas e arte maranhense, e três salões: dos Guarás, das Artes e dos Lençóis. Tem o Happy Café, com chás, cafés, sanduíches e drinks; padaria própria, com pães e bolos feitos na casa; e brinquedoteca para as crianças.',
+      'O primeiro restaurante Cabana do Sol, perto das principais praias e hotéis da cidade. Ambiente rústico e acolhedor, com madeira, palha, plantas e arte maranhense, e dois salões: dos Guarás e dos Lençóis. Tem o Happy Café, com cafeteria, pratos, drinks e chopp, todos os dias das 16h às 21h; padaria própria, com pães e bolos feitos na casa; e brinquedoteca para as crianças.',
   },
 ]
 
@@ -94,14 +94,6 @@ export const saloesIniciais: {
     capacidade: null,
     descricao:
       'Salão amplo, com mesas de toalha branca, uma parede de plantas e um quadro oval com um guará vermelho, a ave símbolo do Maranhão.',
-  },
-  {
-    id: 'ponta-do-farol-artes',
-    unidade: 'ponta-do-farol',
-    nome: 'Salão das Artes',
-    capacidade: null,
-    descricao:
-      'Teto com luminárias de palha, prateleiras com garrafas e bolos, e mesas de tampo de vidro com pinturas de cenas maranhenses por baixo, assinadas por F. Motta.',
   },
   {
     id: 'ponta-do-farol-lencois',
@@ -286,15 +278,61 @@ export const delivery = {
  */
 export const FONTE_DO_CARDAPIO = 'https://dev.cardapio-cabana.pages.dev/dados/cardapio.js'
 export const SITE_DO_CARDAPIO = 'https://dev.cardapio-cabana.pages.dev/'
+/** Site do cardápio do Happy Café (mesmo formato, gerado pelo mesmo processo). */
+export const FONTE_DO_HAPPY_CAFE = 'https://happy-cafe-cabana.pages.dev/dados/cardapio.js'
+export const SITE_DO_HAPPY_CAFE = 'https://happy-cafe-cabana.pages.dev/'
 
 /**
  * Cardápios em texto que a central lê ao vivo. Para incluir outro (por
  * exemplo, o do Happy Café), acrescente uma linha com o endereço do arquivo
  * dados/cardapio.js do site dele: a tela passa a oferecer a escolha sozinha.
  */
-export const CARDAPIOS_EM_TEXTO: { id: string; nome: string; fonte: string }[] = [
-  { id: 'restaurante', nome: 'Restaurante', fonte: FONTE_DO_CARDAPIO },
+export interface CardapioEmTextoConfig {
+  id: string
+  nome: string
+  /** Endereço lido ao vivo (como o do site do cardápio)… */
+  fonte?: string
+  /** …ou um arquivo deste projeto, no mesmo formato, enquanto não há endereço. */
+  arquivo?: 'happy-hour'
+  /** Unidades onde este cardápio vale. */
+  unidades: UnidadeId[]
+}
+
+export const CARDAPIOS_EM_TEXTO: CardapioEmTextoConfig[] = [
+  { id: 'restaurante', nome: 'Restaurante', fonte: FONTE_DO_CARDAPIO, unidades: ['litoranea', 'ponta-do-farol'] },
+  { id: 'happy-cafe', nome: 'Happy Café', fonte: FONTE_DO_HAPPY_CAFE, unidades: ['ponta-do-farol'] },
+  { id: 'happy-hour', nome: 'Happy Hour', arquivo: 'happy-hour', unidades: ['litoranea', 'ponta-do-farol'] },
 ]
+
+/**
+ * Happy Hour (Litorânea) e Happy Café (Ponta do Farol), com horários
+ * informados pela dona. Os minutos são contados a partir da meia-noite, na
+ * hora de São Luís.
+ */
+export const ESPACOS_HAPPY = [
+  {
+    id: 'happy-hour' as const,
+    nome: 'Happy Hour',
+    unidade: 'litoranea' as UnidadeId,
+    inicio: 18 * 60,
+    fim: 21 * 60,
+    descricao: 'Chopp, drinks, doses e petiscos no fim de tarde da Litorânea.',
+    cardapios: ['happy-hour'],
+  },
+  {
+    id: 'happy-cafe' as const,
+    nome: 'Happy Café',
+    unidade: 'ponta-do-farol' as UnidadeId,
+    inicio: 16 * 60,
+    fim: 21 * 60,
+    // Texto da apresentação "HAPPY CAFÉ" do Canva do Cabana.
+    descricao:
+      'Cafeteria, pratos, drinks e chopp. Da cafeteria especial, com expressos, cappuccinos e affogato, aos pratos autorais, sanduíches artesanais, quiches e saladas. Também serve o cardápio do Happy Hour.',
+    cardapios: ['happy-cafe', 'happy-hour'],
+  },
+]
+export type EspacoHappyId = (typeof ESPACOS_HAPPY)[number]['id']
+export const AVISO_FERIADOS = 'Exceto feriados e datas comemorativas.'
 
 export interface Duvida {
   id: string

@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CardapioRouteImport } from './routes/cardapio'
 import { Route as DeliveryRouteImport } from './routes/delivery'
 import { Route as DuvidasRouteImport } from './routes/duvidas'
+import { Route as HappyRouteImport } from './routes/happy'
 import { Route as ReclamacoesRouteImport } from './routes/reclamacoes'
 import { Route as ReservasRouteImport } from './routes/reservas'
 import { Route as UnidadesRouteImport } from './routes/unidades'
+import { Route as ApiAvisosRouteImport } from './routes/api/avisos'
 import { Route as ApiCardapioRouteImport } from './routes/api/cardapio'
 import { Route as ApiCardapioTextoRouteImport } from './routes/api/cardapio-texto'
 import { Route as ApiChamadosRouteImport } from './routes/api/chamados'
@@ -24,11 +26,13 @@ import { Route as ApiReclamacoesRouteImport } from './routes/api/reclamacoes'
 import { Route as ApiReservasRouteImport } from './routes/api/reservas'
 import { Route as ApiSaloesRouteImport } from './routes/api/saloes'
 import { Route as EquipeIndexRouteImport } from './routes/equipe.index'
+import { Route as EquipeAvisosRouteImport } from './routes/equipe.avisos'
 import { Route as EquipeCardapioRouteImport } from './routes/equipe.cardapio'
 import { Route as EquipeReclamacoesRouteImport } from './routes/equipe.reclamacoes'
 import { Route as EquipeRelatorioRouteImport } from './routes/equipe.relatorio'
 import { Route as EquipeReservasRouteImport } from './routes/equipe.reservas'
 import { Route as EquipeSaloesRouteImport } from './routes/equipe.saloes'
+import { Route as ApiEquipeAvisosRouteImport } from './routes/api/equipe.avisos'
 import { Route as ApiEquipeChamadosRouteImport } from './routes/api/equipe.chamados'
 import { Route as ApiEquipeReclamacoesRouteImport } from './routes/api/equipe.reclamacoes'
 import { Route as ApiEquipeRelatorioRouteImport } from './routes/api/equipe.relatorio'
@@ -56,6 +60,11 @@ const DuvidasRoute = DuvidasRouteImport.update({
   path: '/duvidas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HappyRoute = HappyRouteImport.update({
+  id: '/happy',
+  path: '/happy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReclamacoesRoute = ReclamacoesRouteImport.update({
   id: '/reclamacoes',
   path: '/reclamacoes',
@@ -69,6 +78,11 @@ const ReservasRoute = ReservasRouteImport.update({
 const UnidadesRoute = UnidadesRouteImport.update({
   id: '/unidades',
   path: '/unidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAvisosRoute = ApiAvisosRouteImport.update({
+  id: '/api/avisos',
+  path: '/api/avisos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiCardapioRoute = ApiCardapioRouteImport.update({
@@ -111,6 +125,11 @@ const EquipeIndexRoute = EquipeIndexRouteImport.update({
   path: '/equipe/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EquipeAvisosRoute = EquipeAvisosRouteImport.update({
+  id: '/equipe/avisos',
+  path: '/equipe/avisos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EquipeCardapioRoute = EquipeCardapioRouteImport.update({
   id: '/equipe/cardapio',
   path: '/equipe/cardapio',
@@ -134,6 +153,11 @@ const EquipeReservasRoute = EquipeReservasRouteImport.update({
 const EquipeSaloesRoute = EquipeSaloesRouteImport.update({
   id: '/equipe/saloes',
   path: '/equipe/saloes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiEquipeAvisosRoute = ApiEquipeAvisosRouteImport.update({
+  id: '/api/equipe/avisos',
+  path: '/api/equipe/avisos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiEquipeChamadosRoute = ApiEquipeChamadosRouteImport.update({
@@ -172,9 +196,11 @@ export interface FileRoutesByFullPath {
   '/cardapio': typeof CardapioRoute
   '/delivery': typeof DeliveryRoute
   '/duvidas': typeof DuvidasRoute
+  '/happy': typeof HappyRoute
   '/reclamacoes': typeof ReclamacoesRoute
   '/reservas': typeof ReservasRoute
   '/unidades': typeof UnidadesRoute
+  '/api/avisos': typeof ApiAvisosRoute
   '/api/cardapio': typeof ApiCardapioRoute
   '/api/cardapio-texto': typeof ApiCardapioTextoRoute
   '/api/chamados': typeof ApiChamadosRoute
@@ -182,12 +208,14 @@ export interface FileRoutesByFullPath {
   '/api/reclamacoes': typeof ApiReclamacoesRoute
   '/api/reservas': typeof ApiReservasRoute
   '/api/saloes': typeof ApiSaloesRoute
+  '/equipe/avisos': typeof EquipeAvisosRoute
   '/equipe/cardapio': typeof EquipeCardapioRoute
   '/equipe/reclamacoes': typeof EquipeReclamacoesRoute
   '/equipe/relatorio': typeof EquipeRelatorioRoute
   '/equipe/reservas': typeof EquipeReservasRoute
   '/equipe/saloes': typeof EquipeSaloesRoute
   '/equipe/': typeof EquipeIndexRoute
+  '/api/equipe/avisos': typeof ApiEquipeAvisosRoute
   '/api/equipe/chamados': typeof ApiEquipeChamadosRoute
   '/api/equipe/reclamacoes': typeof ApiEquipeReclamacoesRoute
   '/api/equipe/relatorio': typeof ApiEquipeRelatorioRoute
@@ -200,9 +228,11 @@ export interface FileRoutesByTo {
   '/cardapio': typeof CardapioRoute
   '/delivery': typeof DeliveryRoute
   '/duvidas': typeof DuvidasRoute
+  '/happy': typeof HappyRoute
   '/reclamacoes': typeof ReclamacoesRoute
   '/reservas': typeof ReservasRoute
   '/unidades': typeof UnidadesRoute
+  '/api/avisos': typeof ApiAvisosRoute
   '/api/cardapio': typeof ApiCardapioRoute
   '/api/cardapio-texto': typeof ApiCardapioTextoRoute
   '/api/chamados': typeof ApiChamadosRoute
@@ -210,12 +240,14 @@ export interface FileRoutesByTo {
   '/api/reclamacoes': typeof ApiReclamacoesRoute
   '/api/reservas': typeof ApiReservasRoute
   '/api/saloes': typeof ApiSaloesRoute
+  '/equipe/avisos': typeof EquipeAvisosRoute
   '/equipe/cardapio': typeof EquipeCardapioRoute
   '/equipe/reclamacoes': typeof EquipeReclamacoesRoute
   '/equipe/relatorio': typeof EquipeRelatorioRoute
   '/equipe/reservas': typeof EquipeReservasRoute
   '/equipe/saloes': typeof EquipeSaloesRoute
   '/equipe': typeof EquipeIndexRoute
+  '/api/equipe/avisos': typeof ApiEquipeAvisosRoute
   '/api/equipe/chamados': typeof ApiEquipeChamadosRoute
   '/api/equipe/reclamacoes': typeof ApiEquipeReclamacoesRoute
   '/api/equipe/relatorio': typeof ApiEquipeRelatorioRoute
@@ -229,9 +261,11 @@ export interface FileRoutesById {
   '/cardapio': typeof CardapioRoute
   '/delivery': typeof DeliveryRoute
   '/duvidas': typeof DuvidasRoute
+  '/happy': typeof HappyRoute
   '/reclamacoes': typeof ReclamacoesRoute
   '/reservas': typeof ReservasRoute
   '/unidades': typeof UnidadesRoute
+  '/api/avisos': typeof ApiAvisosRoute
   '/api/cardapio': typeof ApiCardapioRoute
   '/api/cardapio-texto': typeof ApiCardapioTextoRoute
   '/api/chamados': typeof ApiChamadosRoute
@@ -239,12 +273,14 @@ export interface FileRoutesById {
   '/api/reclamacoes': typeof ApiReclamacoesRoute
   '/api/reservas': typeof ApiReservasRoute
   '/api/saloes': typeof ApiSaloesRoute
+  '/equipe/avisos': typeof EquipeAvisosRoute
   '/equipe/cardapio': typeof EquipeCardapioRoute
   '/equipe/reclamacoes': typeof EquipeReclamacoesRoute
   '/equipe/relatorio': typeof EquipeRelatorioRoute
   '/equipe/reservas': typeof EquipeReservasRoute
   '/equipe/saloes': typeof EquipeSaloesRoute
   '/equipe/': typeof EquipeIndexRoute
+  '/api/equipe/avisos': typeof ApiEquipeAvisosRoute
   '/api/equipe/chamados': typeof ApiEquipeChamadosRoute
   '/api/equipe/reclamacoes': typeof ApiEquipeReclamacoesRoute
   '/api/equipe/relatorio': typeof ApiEquipeRelatorioRoute
@@ -259,9 +295,11 @@ export interface FileRouteTypes {
     | '/cardapio'
     | '/delivery'
     | '/duvidas'
+    | '/happy'
     | '/reclamacoes'
     | '/reservas'
     | '/unidades'
+    | '/api/avisos'
     | '/api/cardapio'
     | '/api/cardapio-texto'
     | '/api/chamados'
@@ -269,12 +307,14 @@ export interface FileRouteTypes {
     | '/api/reclamacoes'
     | '/api/reservas'
     | '/api/saloes'
+    | '/equipe/avisos'
     | '/equipe/cardapio'
     | '/equipe/reclamacoes'
     | '/equipe/relatorio'
     | '/equipe/reservas'
     | '/equipe/saloes'
     | '/equipe/'
+    | '/api/equipe/avisos'
     | '/api/equipe/chamados'
     | '/api/equipe/reclamacoes'
     | '/api/equipe/relatorio'
@@ -287,9 +327,11 @@ export interface FileRouteTypes {
     | '/cardapio'
     | '/delivery'
     | '/duvidas'
+    | '/happy'
     | '/reclamacoes'
     | '/reservas'
     | '/unidades'
+    | '/api/avisos'
     | '/api/cardapio'
     | '/api/cardapio-texto'
     | '/api/chamados'
@@ -297,12 +339,14 @@ export interface FileRouteTypes {
     | '/api/reclamacoes'
     | '/api/reservas'
     | '/api/saloes'
+    | '/equipe/avisos'
     | '/equipe/cardapio'
     | '/equipe/reclamacoes'
     | '/equipe/relatorio'
     | '/equipe/reservas'
     | '/equipe/saloes'
     | '/equipe'
+    | '/api/equipe/avisos'
     | '/api/equipe/chamados'
     | '/api/equipe/reclamacoes'
     | '/api/equipe/relatorio'
@@ -315,9 +359,11 @@ export interface FileRouteTypes {
     | '/cardapio'
     | '/delivery'
     | '/duvidas'
+    | '/happy'
     | '/reclamacoes'
     | '/reservas'
     | '/unidades'
+    | '/api/avisos'
     | '/api/cardapio'
     | '/api/cardapio-texto'
     | '/api/chamados'
@@ -325,12 +371,14 @@ export interface FileRouteTypes {
     | '/api/reclamacoes'
     | '/api/reservas'
     | '/api/saloes'
+    | '/equipe/avisos'
     | '/equipe/cardapio'
     | '/equipe/reclamacoes'
     | '/equipe/relatorio'
     | '/equipe/reservas'
     | '/equipe/saloes'
     | '/equipe/'
+    | '/api/equipe/avisos'
     | '/api/equipe/chamados'
     | '/api/equipe/reclamacoes'
     | '/api/equipe/relatorio'
@@ -344,9 +392,11 @@ export interface RootRouteChildren {
   CardapioRoute: typeof CardapioRoute
   DeliveryRoute: typeof DeliveryRoute
   DuvidasRoute: typeof DuvidasRoute
+  HappyRoute: typeof HappyRoute
   ReclamacoesRoute: typeof ReclamacoesRoute
   ReservasRoute: typeof ReservasRoute
   UnidadesRoute: typeof UnidadesRoute
+  ApiAvisosRoute: typeof ApiAvisosRoute
   ApiCardapioRoute: typeof ApiCardapioRoute
   ApiCardapioTextoRoute: typeof ApiCardapioTextoRoute
   ApiChamadosRoute: typeof ApiChamadosRoute
@@ -354,12 +404,14 @@ export interface RootRouteChildren {
   ApiReclamacoesRoute: typeof ApiReclamacoesRoute
   ApiReservasRoute: typeof ApiReservasRoute
   ApiSaloesRoute: typeof ApiSaloesRoute
+  EquipeAvisosRoute: typeof EquipeAvisosRoute
   EquipeCardapioRoute: typeof EquipeCardapioRoute
   EquipeReclamacoesRoute: typeof EquipeReclamacoesRoute
   EquipeRelatorioRoute: typeof EquipeRelatorioRoute
   EquipeReservasRoute: typeof EquipeReservasRoute
   EquipeSaloesRoute: typeof EquipeSaloesRoute
   EquipeIndexRoute: typeof EquipeIndexRoute
+  ApiEquipeAvisosRoute: typeof ApiEquipeAvisosRoute
   ApiEquipeChamadosRoute: typeof ApiEquipeChamadosRoute
   ApiEquipeReclamacoesRoute: typeof ApiEquipeReclamacoesRoute
   ApiEquipeRelatorioRoute: typeof ApiEquipeRelatorioRoute
@@ -398,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DuvidasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/happy': {
+      id: '/happy'
+      path: '/happy'
+      fullPath: '/happy'
+      preLoaderRoute: typeof HappyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reclamacoes': {
       id: '/reclamacoes'
       path: '/reclamacoes'
@@ -417,6 +476,13 @@ declare module '@tanstack/react-router' {
       path: '/unidades'
       fullPath: '/unidades'
       preLoaderRoute: typeof UnidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/avisos': {
+      id: '/api/avisos'
+      path: '/api/avisos'
+      fullPath: '/api/avisos'
+      preLoaderRoute: typeof ApiAvisosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/cardapio': {
@@ -475,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EquipeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/equipe/avisos': {
+      id: '/equipe/avisos'
+      path: '/equipe/avisos'
+      fullPath: '/equipe/avisos'
+      preLoaderRoute: typeof EquipeAvisosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/equipe/cardapio': {
       id: '/equipe/cardapio'
       path: '/equipe/cardapio'
@@ -508,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/equipe/saloes'
       fullPath: '/equipe/saloes'
       preLoaderRoute: typeof EquipeSaloesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/equipe/avisos': {
+      id: '/api/equipe/avisos'
+      path: '/api/equipe/avisos'
+      fullPath: '/api/equipe/avisos'
+      preLoaderRoute: typeof ApiEquipeAvisosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/equipe/chamados': {
@@ -560,9 +640,11 @@ const rootRouteChildren: RootRouteChildren = {
   CardapioRoute: CardapioRoute,
   DeliveryRoute: DeliveryRoute,
   DuvidasRoute: DuvidasRoute,
+  HappyRoute: HappyRoute,
   ReclamacoesRoute: ReclamacoesRoute,
   ReservasRoute: ReservasRoute,
   UnidadesRoute: UnidadesRoute,
+  ApiAvisosRoute: ApiAvisosRoute,
   ApiCardapioRoute: ApiCardapioRoute,
   ApiCardapioTextoRoute: ApiCardapioTextoRoute,
   ApiChamadosRoute: ApiChamadosRoute,
@@ -570,12 +652,14 @@ const rootRouteChildren: RootRouteChildren = {
   ApiReclamacoesRoute: ApiReclamacoesRoute,
   ApiReservasRoute: ApiReservasRoute,
   ApiSaloesRoute: ApiSaloesRoute,
+  EquipeAvisosRoute: EquipeAvisosRoute,
   EquipeCardapioRoute: EquipeCardapioRoute,
   EquipeReclamacoesRoute: EquipeReclamacoesRoute,
   EquipeRelatorioRoute: EquipeRelatorioRoute,
   EquipeReservasRoute: EquipeReservasRoute,
   EquipeSaloesRoute: EquipeSaloesRoute,
   EquipeIndexRoute: EquipeIndexRoute,
+  ApiEquipeAvisosRoute: ApiEquipeAvisosRoute,
   ApiEquipeChamadosRoute: ApiEquipeChamadosRoute,
   ApiEquipeReclamacoesRoute: ApiEquipeReclamacoesRoute,
   ApiEquipeRelatorioRoute: ApiEquipeRelatorioRoute,

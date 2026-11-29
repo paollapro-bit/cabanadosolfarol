@@ -12,3 +12,4 @@ dist-demo
 demo/routeTree.demo.gen.ts
 dist-demo-sem-mesa
 demo/cardapio-snapshot.js
+demo/happy-cafe-snapshot.js

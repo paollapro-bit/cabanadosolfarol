@@ -17,12 +17,44 @@ export function falaDisponivel(): boolean {
   )
 }
 
+/**
+ * Nota de uma voz: vozes "naturais" (neurais) do sistema soam muito menos
+ * robóticas que as antigas. Puro, para ser testado.
+ */
+export function notaDaVoz(voz: { name: string; lang: string; localService?: boolean }): number {
+  const lang = voz.lang.replace('_', '-').toLowerCase()
+  if (!lang.startsWith('pt')) return -1
+  let nota = lang === 'pt-br' ? 10 : 2
+  const nome = voz.name.toLowerCase()
+  if (/natural|neural|online|enhanced|premium|aprimorad/.test(nome)) nota += 20
+  if (/google/.test(nome)) nota += 8
+  if (/francisca|thalita|antonio|luciana|felipe|fernanda|camila|vit[oó]ria/.test(nome)) nota += 6
+  if (/compact|eloquence|espeak/.test(nome)) nota -= 8
+  return nota
+}
+
 function vozBrasileira(): SpeechSynthesisVoice | undefined {
   const vozes = window.speechSynthesis.getVoices()
-  return (
-    vozes.find((v) => v.lang.replace('_', '-').toLowerCase() === 'pt-br') ??
-    vozes.find((v) => v.lang.toLowerCase().startsWith('pt'))
-  )
+  return [...vozes].filter((v) => notaDaVoz(v) >= 0).sort((a, b) => notaDaVoz(b) - notaDaVoz(a))[0]
+}
+
+/**
+ * Prepara um texto de cardápio para a voz: abreviações por extenso, números
+ * sem zero à esquerda e unidades de medida faladas, para não soar robótico.
+ */
+export function textoParaFala(texto: string): string {
+  return texto
+    .replace(/\bc\/\s*/gi, 'com ')
+    .replace(/\bs\/\s*/gi, 'sem ')
+    .replace(/\(\s*und\s*\)/gi, '(unidade)')
+    .replace(/\b0*(\d+)\s*und\b\.?/gi, (_, n: string) => (n === '1' ? '1 unidade' : `${Number(n)} unidades`))
+    .replace(/\b0*(\d+)\s*ml\b/gi, (_, n: string) => `${Number(n)} mililitros`)
+    .replace(/\b0*(\d+)\s*kg\b/gi, (_, n: string) => `${Number(n)} ${n === '1' ? 'quilo' : 'quilos'}`)
+    .replace(/\b0*(\d+)\s*g\b/gi, (_, n: string) => `${Number(n)} gramas`)
+    .replace(/\b0*(\d+)\s*cl\b/gi, (_, n: string) => `${Number(n)} centilitros`)
+    .replace(/\s*>\s*/g, ', ')
+    .replace(/\s+/g, ' ')
+    .trim()
 }
 
 export function montarFala(texto: string, velocidade = 1) {
@@ -103,11 +135,12 @@ export function precoPorExtenso(centavos: number): string {
   return `${parteReais} e ${parteCentavos}`
 }
 
-/** "1.234,50" ou "71,00" → centavos. Texto sem preço → null. */
+/** "1.234,50", "71,00", "25" ou "8,5" → centavos. Texto sem preço → null. */
 export function lerPrecoEmCentavos(texto: string): number | null {
-  const achado = texto.trim().match(/^(\d{1,3}(?:\.\d{3})*|\d+),(\d{2})$/)
+  const achado = texto.trim().match(/^(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d{1,2}))?$/)
   if (!achado) return null
-  return Number(achado[1].replace(/\./g, '')) * 100 + Number(achado[2])
+  const centavos = achado[2] ? Number(achado[2].padEnd(2, '0')) : 0
+  return Number(achado[1].replace(/\./g, '')) * 100 + centavos
 }
 
 /** Troca "R$ 151,00" dentro de um texto pelo valor por extenso, para a voz. */

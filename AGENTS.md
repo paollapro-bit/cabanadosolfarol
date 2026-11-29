@@ -125,3 +125,18 @@ currently renders the central.
   `TEXTOS` in `app/lib/reclamacoes.ts`, one set per edition (feedback is
   masculine: "Recebido", "Resolvido"); routes and ids keep the `reclamacao`
   names.
+- **Live text menus** (`CARDAPIOS_EM_TEXTO` in `app/data/atendimento.ts`):
+  restaurant (dev.cardapio-cabana) and Happy Café (happy-cafe-cabana.pages.dev)
+  are read live from the owner's menu sites; the Happy Hour menu has no site yet
+  and lives in `app/data/cardapios/happy-hour.js` (same format, transcribed from
+  the owner's Canva). Items with unidade "Todas" apply to both units. The parser
+  also reads `volume`, `lugar` and `nota` and turns "a > b" sections into "a · b".
+- **Happy Hour (Litorânea, 18h–21h) and Happy Café (Ponta do Farol, 16h–21h)**
+  live in `ESPACOS_HAPPY`; hours are the owner's words (the café site says 20h).
+  `/happy` shows a live "acontecendo agora" badge from São Luís time.
+- **Staff notices expire on their own** (`app/lib/avisos.ts`): delivery "muitos
+  pedidos"/"capacidade máxima" for 1/2/4 h or until midnight (rounded to the
+  next quarter hour), and "hoje não tem" Happy Hour/Café for today only. Never
+  add a notice without an end time.
+- **Speech**: `textoParaFala` expands c/, und, g, ml…; `notaDaVoz` picks the most
+  natural pt-BR system voice. Item phrases are sentences, not labels.

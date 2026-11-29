@@ -122,6 +122,7 @@ const TELAS_CONTADAS: Record<string, string> = {
   '/unidades': 'unidades',
   '/reclamacoes': 'reclamacoes',
   '/duvidas': 'duvidas',
+  '/happy': 'happy',
 }
 
 function Conteudo() {

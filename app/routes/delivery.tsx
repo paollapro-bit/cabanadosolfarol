@@ -2,7 +2,11 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { BotaoOuvir } from '~/components/Acessibilidade'
 import { ListaDeCanais } from '~/components/Canais'
 import { canaisDoGrupo, cardapios, delivery } from '~/data/atendimento'
+import { useEffect, useRef } from 'react'
+import { useAcessibilidade } from '~/components/Acessibilidade'
 import { Icone } from '~/components/Icone'
+import { useAvisos } from '~/components/useAvisos'
+import { textoDoAviso } from '~/lib/avisos'
 import { registrar } from '~/lib/registrar'
 
 export const Route = createFileRoute('/delivery')({
@@ -59,8 +63,26 @@ function ListaDeTelefones({ titulo, numeros }: { titulo: string; numeros: string
 }
 
 function Delivery() {
+  const avisos = useAvisos()
+  const { anunciar } = useAcessibilidade()
+  const aviso = avisos?.delivery ? textoDoAviso(avisos.delivery) : null
+  // O aviso é dito uma vez, ao chegar, para quem usa leitor de tela.
+  const jaDito = useRef('')
+  useEffect(() => {
+    if (aviso && jaDito.current !== aviso.texto) {
+      jaDito.current = aviso.texto
+      anunciar(`${aviso.titulo}. ${aviso.texto}`)
+    }
+  }, [aviso, anunciar])
+
   return (
     <div className="tela">
+      {aviso && (
+        <div className="aviso-delivery" data-nivel={avisos!.delivery!.nivel}>
+          <p className="aviso-titulo">{aviso.titulo}</p>
+          <p>{aviso.texto}</p>
+        </div>
+      )}
       <section aria-labelledby="titulo-pagina">
         <p className="sobrancelha">São Luís · Peça de casa</p>
         <h1 id="titulo-pagina">Central de delivery</h1>

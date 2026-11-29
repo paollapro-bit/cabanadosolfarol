@@ -1,7 +1,7 @@
 // Contagem de cliques e visitas, para o relatório da equipe. Só números: nada
 // que identifique o cliente. O catálogo vem dos dados do app, então um botão
 // novo em atendimento.ts já entra no relatório. Tudo puro, para ser testado.
-import { canais, cardapios, delivery, unidades } from '~/data/atendimento'
+import { CARDAPIOS_EM_TEXTO, canais, cardapios, delivery, ESPACOS_HAPPY, unidades } from '~/data/atendimento'
 import { TEXTOS } from './reclamacoes'
 import { somarDias } from './reservas'
 
@@ -10,6 +10,7 @@ export const CATEGORIAS = [
   { id: 'delivery', nome: 'Delivery' },
   { id: 'cardapio', nome: 'Cardápio' },
   { id: 'unidades', nome: 'Unidades' },
+  { id: 'happy', nome: 'Happy Hour e Happy Café' },
   { id: 'opiniao', nome: 'Sua opinião' },
   { id: 'redes', nome: 'Redes sociais e site' },
   { id: 'visitas', nome: 'Visitas às telas' },
@@ -37,6 +38,7 @@ function montarCatalogo(): Map<string, Evento> {
     ['unidades', 'Unidades'],
     ['reclamacoes', TEXTOS.titulo],
     ['duvidas', 'Dúvidas frequentes'],
+    ['happy', 'Happy Hour e Happy Café'],
   ]) {
     add(`visita.${tela}`, 'visitas', `Abriu a tela ${nome}`)
   }
@@ -45,6 +47,15 @@ function montarCatalogo(): Map<string, Evento> {
   add('inicio.delivery', 'delivery', 'Início: botão Delivery')
   add('inicio.cardapio', 'cardapio', 'Início: botão Cardápio')
   add('inicio.unidades', 'unidades', 'Início: botão Unidades')
+  add('inicio.happy', 'happy', 'Início: botão Happy Hour e Happy Café')
+  for (const e of ESPACOS_HAPPY) {
+    add(`happy.mapa.${e.id}`, 'happy', `${e.nome}: como chegar`)
+    for (const c of e.cardapios) {
+      const nome = CARDAPIOS_EM_TEXTO.find((x) => x.id === c)?.nome ?? c
+      add(`happy.cardapio.${e.id}.${c}`, 'happy', `${e.nome}: abriu o cardápio do ${nome}`)
+    }
+  }
+  add('canal.site-do-happy-cafe', 'happy', 'Site do Happy Café')
 
   const categoriaDoCanal: Record<string, CategoriaId> = {
     reservas: 'reservas',

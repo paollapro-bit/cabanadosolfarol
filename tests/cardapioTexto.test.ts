@@ -34,6 +34,8 @@ describe('por extenso', () => {
     expect(lerPrecoEmCentavos('1.234,50')).toBe(123450)
     expect(lerPrecoEmCentavos('')).toBeNull()
     expect(lerPrecoEmCentavos('sob consulta')).toBeNull()
+    expect(lerPrecoEmCentavos('25')).toBe(2500)
+    expect(lerPrecoEmCentavos('8,5')).toBe(850)
   })
   it('fala preços dentro de uma descrição', () => {
     expect(falarPrecosNoTexto('Leite Ninho R$ 151,00 · Nozes R$ 205,50')).toBe(
@@ -70,10 +72,31 @@ describe('lerArquivoDoCardapio', () => {
     expect(agrupar(filtrarItens(lido.itens, 'ponta-do-farol', '')).map((g) => g.nome)).toEqual(['Pratos', 'Sobremesas'])
   })
   it('monta a frase falada', () => {
-    expect(fraseDoItem(lido.itens[0])).toBe('Mariscos: Arroz de Cuxá. com camarão seco. Serve 2 pessoas. noventa e oito reais.')
+    expect(fraseDoItem(lido.itens[0])).toBe('Mariscos: Arroz de Cuxá. Com camarão seco. Serve 2 pessoas. Noventa e oito reais.')
     expect(fraseDaSecao({ nome: 'Tortas', itens: [lido.itens[2]] })).toBe(
-      'Tortas, 1 item. Torta pequena. Nozes cento e cinquenta e um reais.',
+      'Tortas: uma opção. Torta pequena. Nozes cento e cinquenta e um reais.',
     )
     expect(precoNaTela(9800)).toMatch(/R\$\s98,00/)
+  })
+})
+
+describe('formato do Happy Café e fala natural', () => {
+  const arquivo = `window.CARDAPIO_ATUALIZADO = "2026-11-25";
+window.CARDAPIO = [
+{"unidade": "Ponta do Farol", "grupo": "Cafés", "secao": "Cafés coados > Métodos > Koar", "codigo": "1078", "nome": "Para compartilhar", "descricao": "", "preco": "27", "pessoas": "", "lugar": "", "volume": "240ml", "nota": "Inovação brasileira de extração filtrada."},
+{"unidade": "Ponta do Farol", "grupo": "Sanduíches", "secao": "", "codigo": "908", "nome": "Sanduíche de salmão", "descricao": "Lâminas de salmão defumado.", "preco": "61", "pessoas": "", "lugar": "Rua da Estrela", "volume": "", "nota": ""},
+{"unidade": "Todas", "grupo": "Petiscos", "secao": "Petiscos", "codigo": "733", "nome": "Camarão Alho e Óleo c/Casca (08 und)", "descricao": "", "preco": "45,90", "pessoas": ""}
+];`
+  const { itens } = lerArquivoDoCardapio(arquivo)
+  it('lê seções com subníveis, volume, lugar, nota e "Todas"', () => {
+    expect(itens[0]).toMatchObject({ secao: 'Cafés coados · Métodos · Koar', volume: '240ml', precoCentavos: 2700 })
+    expect(itens[1]).toMatchObject({ secao: 'Sanduíches', lugar: 'Rua da Estrela' })
+    expect(itens.filter((i) => i.codigo === '733').map((i) => i.unidade)).toEqual(['litoranea', 'ponta-do-farol'])
+    expect(agrupar(itens.filter((i) => i.unidade === 'ponta-do-farol'))[0].secoes[0].nota).toBe('Inovação brasileira de extração filtrada.')
+  })
+  it('fala de um jeito natural', () => {
+    expect(fraseDoItem(itens[1], false)).toBe('Sanduíche de salmão, o Rua da Estrela. Lâminas de salmão defumado. Sessenta e um reais.')
+    expect(fraseDoItem(itens[0], false)).toBe('Para compartilhar de 240 mililitros. Vinte e sete reais.')
+    expect(fraseDoItem(itens[2], false)).toBe('Camarão Alho e Óleo com Casca (8 unidades). Quarenta e cinco reais e noventa centavos.')
   })
 })

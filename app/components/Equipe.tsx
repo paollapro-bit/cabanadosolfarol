@@ -39,6 +39,7 @@ export function useEquipe() {
 const SECOES = [
   { to: '/equipe', rotulo: 'Chamados' },
   { to: '/equipe/reservas', rotulo: 'Reservas' },
+  { to: '/equipe/avisos', rotulo: 'Avisos' },
   { to: '/equipe/saloes', rotulo: 'Salões' },
   { to: '/equipe/reclamacoes', rotulo: TEXTOS.aba },
   { to: '/equipe/relatorio', rotulo: 'Relatório' },

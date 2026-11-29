@@ -1,4 +1,5 @@
 import type { Chamado, NovoChamado, UnidadeId } from './chamados'
+import type { Avisos } from './avisos'
 import type { CardapioCanva } from './cardapio'
 import type { CardapioEmTexto } from './cardapioTexto'
 import type { Reclamacao, StatusReclamacao } from './reclamacoes'
@@ -222,4 +223,16 @@ export function lerRelatorio(de: string, ate: string, pin: string) {
     `/api/equipe/relatorio?de=${de}&ate=${ate}`,
     { headers: { 'x-equipe-pin': pin } },
   )
+}
+
+export function lerAvisos() {
+  return pedir<Avisos>('/api/avisos')
+}
+
+export function mudarAvisos(mudanca: Record<string, unknown>, pin: string) {
+  return pedir<Avisos>('/api/equipe/avisos', {
+    method: 'PUT',
+    headers: { ...JSON_HEADERS, 'x-equipe-pin': pin },
+    body: JSON.stringify(mudanca),
+  })
 }

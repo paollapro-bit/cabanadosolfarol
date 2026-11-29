@@ -22,15 +22,23 @@ const idDe = (prefixo: string, texto: string) => `${prefixo}-${semAcento(texto).
 export function CardapioTexto({
   unidade,
   aoEscolherUnidade,
+  fonteInicial,
 }: {
   unidade: UnidadeId
   aoEscolherUnidade: (u: UnidadeId) => void
+  /** Cardápio aberto de início (restaurante, happy-cafe, happy-hour). */
+  fonteInicial?: string
 }) {
   const { anunciar, ouvir } = useAcessibilidade()
   const [cardapio, setCardapio] = useState<CardapioEmTexto | null>(null)
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
-  const [fonte, setFonte] = useState(CARDAPIOS_EM_TEXTO[0].id)
+  const [fonte, setFonte] = useState(
+    CARDAPIOS_EM_TEXTO.some((c) => c.id === fonteInicial) ? fonteInicial! : CARDAPIOS_EM_TEXTO[0].id,
+  )
+  const config = CARDAPIOS_EM_TEXTO.find((c) => c.id === fonte) ?? CARDAPIOS_EM_TEXTO[0]
+  // Um cardápio de uma unidade só (o Happy Café) mostra sempre essa unidade.
+  const unidadeEmUso: UnidadeId = config.unidades.includes(unidade) ? unidade : config.unidades[0]
   const espera = useRef<number | undefined>(undefined)
 
   const carregar = useCallback(async () => {
@@ -49,7 +57,10 @@ export function CardapioTexto({
     carregar()
   }, [carregar])
 
-  const itens = useMemo(() => (cardapio ? filtrarItens(cardapio.itens, unidade, busca) : []), [cardapio, unidade, busca])
+  const itens = useMemo(
+    () => (cardapio ? filtrarItens(cardapio.itens, unidadeEmUso, busca) : []),
+    [cardapio, unidadeEmUso, busca],
+  )
   const grupos = useMemo(() => agrupar(itens), [itens])
 
   // Anuncia o resultado da busca quando a pessoa para de digitar.
@@ -78,7 +89,7 @@ export function CardapioTexto({
   return (
     <section aria-labelledby="titulo-cardapio-texto" className="tela">
       <div className="cartao">
-        <h2 id="titulo-cardapio-texto">Cardápio para comer no restaurante</h2>
+        <h2 id="titulo-cardapio-texto">Escolha o cardápio</h2>
         {CARDAPIOS_EM_TEXTO.length > 1 && (
           <fieldset className="campo">
             <legend className="legenda">Cardápio</legend>
@@ -100,6 +111,9 @@ export function CardapioTexto({
             </div>
           </fieldset>
         )}
+        {config.unidades.length === 1 ? (
+          <p className="dica">Só na unidade {nomeUnidade(config.unidades[0])}.</p>
+        ) : (
         <fieldset className="campo">
           <legend className="legenda">Unidade</legend>
           <div className="opcoes">
@@ -119,6 +133,7 @@ export function CardapioTexto({
             ))}
           </div>
         </fieldset>
+        )}
         <div className="campo">
           <label htmlFor="cardapio-busca">Procurar prato ou bebida</label>
           <input
@@ -165,7 +180,7 @@ export function CardapioTexto({
 
       {cardapio && itens.length === 0 && (
         <p className="vazio">
-          Nenhum item encontrado{busca ? ` para "${busca}"` : ''} na {nomeUnidade(unidade)}.
+          Nenhum item encontrado{busca ? ` para "${busca}"` : ''} na {nomeUnidade(unidadeEmUso)}.
         </p>
       )}
 
@@ -179,7 +194,10 @@ export function CardapioTexto({
             return (
               <section key={s.nome} aria-labelledby={idSecao} className="secao-do-cardapio">
                 <div className="linha-topo">
-                  <h3 id={idSecao}>{s.nome}</h3>
+                  {/* Quando a seção tem o mesmo nome do grupo, o título não se repete. */}
+                  <h3 id={idSecao} className={s.nome === g.nome ? 'sr-only' : undefined}>
+                    {s.nome}
+                  </h3>
                   <button type="button" className="botao botao-linha botao-pequeno" onClick={() => {
                       registrar('cardapio.ouvir-secao')
                       ouvir(fraseDaSecao(s))
@@ -188,15 +206,20 @@ export function CardapioTexto({
                     Ouvir<span className="sr-only"> a seção {s.nome}</span>
                   </button>
                 </div>
+                {s.nota && <p className="nota-da-secao">{s.nota}</p>}
                 <ul className="itens-do-cardapio">
                   {s.itens.map((item, i) => (
                     <li key={`${item.codigo}-${item.nome}-${i}`}>
                       <div className="item-topo">
-                        <span className="item-nome">{item.nome}</span>
+                        <span className="item-nome">
+                          {item.nome}
+                          {item.volume && <span className="item-volume"> {item.volume}</span>}
+                        </span>
                         {item.precoCentavos !== null && (
                           <span className="item-preco">{precoNaTela(item.precoCentavos)}</span>
                         )}
                       </div>
+                      {item.lugar && <p className="item-lugar">{item.lugar}</p>}
                       {item.descricao && <p className="item-descricao">{item.descricao}</p>}
                       {item.pessoas && (
                         <p className="item-descricao">

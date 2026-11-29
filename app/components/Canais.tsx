@@ -1,3 +1,4 @@
+import { SEM_MESA } from '~/edicao'
 import { Icone } from './Icone'
 import type { Canal } from '~/data/atendimento'
 import { registrar } from '~/lib/registrar'
@@ -18,11 +19,16 @@ export function ListaDeCanais({ canais }: { canais: Canal[] }) {
           >
             <span className="acao-titulo" lang={canal.idioma}>
               {canal.titulo}
-              <Icone nome="externo" />
+              {!SEM_MESA && <Icone nome="externo" />}
             </span>
             <span className="acao-descricao" lang={canal.idioma}>
               {canal.descricao}
             </span>
+            {SEM_MESA && (
+              <span className="acao-seta" aria-hidden="true">
+                <Icone nome="externo" />
+              </span>
+            )}
             <span className="sr-only"> (abre fora da central)</span>
           </a>
         </li>

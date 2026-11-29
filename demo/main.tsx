@@ -11,12 +11,16 @@ import { Route as ApiEquipeReservas } from '~/routes/api/equipe.reservas'
 import { Route as ApiEquipeSaloes } from '~/routes/api/equipe.saloes'
 import { Route as ApiCardapio } from '~/routes/api/cardapio'
 import { Route as ApiEventos } from '~/routes/api/eventos'
+import { Route as ApiAvisos } from '~/routes/api/avisos'
+import { Route as ApiEquipeAvisos } from '~/routes/api/equipe.avisos'
+import { Route as ApiCardapioTexto } from '~/routes/api/cardapio-texto'
 import { Route as ApiEquipeRelatorio } from '~/routes/api/equipe.relatorio'
 import { Route as ApiReclamacoes } from '~/routes/api/reclamacoes'
 import { Route as ApiEquipeReclamacoes } from '~/routes/api/equipe.reclamacoes'
 import { SEM_MESA } from '~/edicao'
 import { lerArquivoDoCardapio } from '~/lib/cardapioTexto'
 import cardapioDoSite from './cardapio-snapshot.js?raw'
+import cardapioDoHappyCafe from './happy-cafe-snapshot.js?raw'
 import cssAmbar from '~/styles-ambar.css?inline'
 import cssClassico from '~/styles-classico.css?inline'
 import './demo.css'
@@ -33,6 +37,9 @@ const rotas: Record<string, ComServidor> = {
   '/api/equipe/saloes': ApiEquipeSaloes as unknown as ComServidor,
   '/api/cardapio': ApiCardapio as unknown as ComServidor,
   '/api/eventos': ApiEventos as unknown as ComServidor,
+  '/api/avisos': ApiAvisos as unknown as ComServidor,
+  '/api/equipe/avisos': ApiEquipeAvisos as unknown as ComServidor,
+  '/api/cardapio-texto': ApiCardapioTexto as unknown as ComServidor,
   '/api/equipe/relatorio': ApiEquipeRelatorio as unknown as ComServidor,
   '/api/reclamacoes': ApiReclamacoes as unknown as ComServidor,
   '/api/equipe/reclamacoes': ApiEquipeReclamacoes as unknown as ComServidor,
@@ -46,7 +53,12 @@ window.fetch = async (entrada, init) => {
   const url = new URL(texto, 'https://demo.cabanadosol')
   // A página de demonstração não pode buscar outros sites: o cardápio vem da
   // cópia baixada do site do cardápio na hora em que a demonstração foi gerada.
-  if (url.pathname === '/api/cardapio-texto') return Response.json(lerArquivoDoCardapio(cardapioDoSite))
+  if (url.pathname === '/api/cardapio-texto') {
+    const fonte = url.searchParams.get('fonte')
+    if (fonte === 'happy-cafe') return Response.json(lerArquivoDoCardapio(cardapioDoHappyCafe))
+    if (fonte !== 'happy-hour') return Response.json(lerArquivoDoCardapio(cardapioDoSite))
+    // O Happy Hour mora neste projeto: a rota real serve, como no app publicado.
+  }
   const request = new Request(url, init)
   const manipulador = rotas[url.pathname]?.options.server?.handlers?.[request.method]
   if (!manipulador) return Response.json({ erro: 'Não disponível na demonstração.' }, { status: 404 })

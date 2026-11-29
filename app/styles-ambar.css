@@ -947,3 +947,75 @@ a.acao {
   background: var(--damasco);
   min-width: 0.35rem;
 }
+
+.item-volume {
+  font-weight: 400;
+  color: var(--tinta-suave);
+  white-space: nowrap;
+}
+.item-lugar {
+  grid-column: 1;
+  font-style: italic;
+  color: var(--marca);
+}
+.nota-da-secao {
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+  max-width: 38rem;
+}
+
+/* Seta de "ir para": à direita do cartão, no meio da altura. */
+.acao {
+  padding-right: 3.5rem;
+}
+.acao-seta {
+  position: absolute;
+  top: 50%;
+  right: 1.1rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  color: var(--marca);
+  transform: translateY(-50%);
+}
+.acao-seta svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.acao:hover .acao-seta {
+  background: var(--damasco-claro);
+}
+
+/* Aviso do delivery (muitos pedidos / capacidade máxima). */
+.aviso-delivery {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--raio);
+  background: var(--espera-fundo);
+  border-left: 4px solid var(--marca);
+}
+.aviso-delivery[data-nivel='maximo'] {
+  background: color-mix(in srgb, var(--erro) 10%, var(--cartao));
+  border-left-color: var(--erro);
+}
+.aviso-titulo {
+  font-weight: 650;
+  font-size: 1.05rem;
+}
+:root[data-alto-contraste] .aviso-delivery {
+  border: 3px solid #ffffff;
+}
+.selo-aviso {
+  display: block;
+  width: fit-content;
+  margin-top: 0.45rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--erro) 12%, var(--cartao));
+  color: var(--erro);
+}
