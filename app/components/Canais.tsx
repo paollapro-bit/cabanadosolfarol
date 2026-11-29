@@ -1,3 +1,4 @@
+import { Icone } from './Icone'
 import type { Canal } from '~/data/atendimento'
 import { registrar } from '~/lib/registrar'
 
@@ -17,7 +18,7 @@ export function ListaDeCanais({ canais }: { canais: Canal[] }) {
           >
             <span className="acao-titulo" lang={canal.idioma}>
               {canal.titulo}
-              <span aria-hidden="true"> ↗</span>
+              <Icone nome="externo" />
             </span>
             <span className="acao-descricao" lang={canal.idioma}>
               {canal.descricao}

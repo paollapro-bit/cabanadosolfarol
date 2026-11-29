@@ -11,6 +11,7 @@ import {
 import { AVISO_SEM_VOZ, falar, pararFala, VELOCIDADES } from '~/lib/speech'
 import { guardar, lerGuardado } from '~/lib/guardado'
 import { SEM_MESA } from '~/edicao'
+import { Icone } from './Icone'
 
 export const CHAVE_PREFERENCIAS = 'cds-preferencias'
 
@@ -200,7 +201,7 @@ export function BotaoOuvir({ texto, rotulo = 'Ouvir' }: { texto: string; rotulo?
   const { ouvir } = useAcessibilidade()
   return (
     <button type="button" className="botao botao-linha" onClick={() => ouvir(texto)}>
-      <span aria-hidden="true">🔊 </span>
+      <Icone nome="ouvir" />
       {rotulo}
     </button>
   )

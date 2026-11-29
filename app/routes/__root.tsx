@@ -13,7 +13,11 @@ import {
   SCRIPT_PREFERENCIAS,
   useAcessibilidade,
 } from '~/components/Acessibilidade'
-import appCss from '~/styles.css?url'
+// Cada edição carrega o seu visual: a sem mesa usa a identidade âmbar.
+import cssAmbar from '~/styles-ambar.css?url'
+import cssClassico from '~/styles-classico.css?url'
+import { Sun } from 'lucide-react'
+import { Icone, type NomeDoIcone } from '~/components/Icone'
 import { SEM_MESA } from '~/edicao'
 import { registrar } from '~/lib/registrar'
 
@@ -30,7 +34,7 @@ export const Route = createRootRoute({
       },
       { name: 'theme-color', content: '#a8320b' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [{ rel: 'stylesheet', href: SEM_MESA ? cssAmbar : cssClassico }],
   }),
   shellComponent: Documento,
   component: Estrutura,
@@ -55,20 +59,20 @@ function Documento({ children }: { children: ReactNode }) {
 const NAVEGACAO = (
   SEM_MESA
     ? [
-        { to: '/', rotulo: 'Início', icone: '🏠' },
-        { to: '/reservas', rotulo: 'Reservas', icone: '📅' },
-        { to: '/delivery', rotulo: 'Delivery', icone: '🛵' },
-        { to: '/cardapio', rotulo: 'Cardápio', icone: '📖' },
-        { to: '/unidades', rotulo: 'Unidades', icone: '📍' },
+        { to: '/', rotulo: 'Início', icone: 'inicio' },
+        { to: '/reservas', rotulo: 'Reservas', icone: 'reservas' },
+        { to: '/delivery', rotulo: 'Delivery', icone: 'delivery' },
+        { to: '/cardapio', rotulo: 'Cardápio', icone: 'cardapio' },
+        { to: '/unidades', rotulo: 'Unidades', icone: 'unidades' },
       ]
     : [
-        { to: '/', rotulo: 'Mesa', icone: '🛎️' },
-        { to: '/cardapio', rotulo: 'Cardápio', icone: '📖' },
-        { to: '/delivery', rotulo: 'Delivery', icone: '🛵' },
-        { to: '/reservas', rotulo: 'Reservas', icone: '📅' },
-        { to: '/unidades', rotulo: 'Unidades', icone: '📍' },
+        { to: '/', rotulo: 'Mesa', icone: 'mesa' },
+        { to: '/cardapio', rotulo: 'Cardápio', icone: 'cardapio' },
+        { to: '/delivery', rotulo: 'Delivery', icone: 'delivery' },
+        { to: '/reservas', rotulo: 'Reservas', icone: 'reservas' },
+        { to: '/unidades', rotulo: 'Unidades', icone: 'unidades' },
       ]
-) satisfies { to: '/' | '/cardapio' | '/delivery' | '/reservas' | '/unidades'; rotulo: string; icone: string }[]
+) satisfies { to: '/' | '/cardapio' | '/delivery' | '/reservas' | '/unidades'; rotulo: string; icone: NomeDoIcone }[]
 
 function Estrutura() {
   return (
@@ -78,7 +82,9 @@ function Estrutura() {
       </a>
       <header className="cabecalho">
         <Link to="/" className="marca">
-          <span className="marca-sol" aria-hidden="true" />
+          <span className="marca-sol" aria-hidden="true">
+            {SEM_MESA && <Sun strokeWidth={1.75} />}
+          </span>
           <span>
             <span className="marca-nome">Cabana do Sol</span>
             <span className="marca-sub">Central de atendimento</span>
@@ -96,7 +102,7 @@ function Estrutura() {
             activeProps={{ 'aria-current': 'page' }}
             activeOptions={{ exact: true }}
           >
-            <span aria-hidden="true">{item.icone}</span>
+            <Icone nome={item.icone} className="" />
             {item.rotulo}
           </Link>
         ))}

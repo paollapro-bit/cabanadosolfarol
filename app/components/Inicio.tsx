@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router'
+import { ArrowRight, Bike, BookOpen, CalendarDays, MapPin } from 'lucide-react'
 import { BotaoOuvir } from './Acessibilidade'
 import { ListaDeCanais } from './Canais'
 import { canaisDoGrupo } from '~/data/atendimento'
@@ -9,10 +10,10 @@ const INTRO =
 
 // Em ordem de prioridade. Um botão para cada lugar: sem repetir atalhos.
 const ATALHOS = [
-  { to: '/reservas', chave: 'reservas', icone: '📅', titulo: 'Reservas', descricao: 'Salões para o seu evento: veja quantas pessoas cabem e peça a sua data.' },
-  { to: '/delivery', chave: 'delivery', icone: '🛵', titulo: 'Delivery', descricao: 'Peça em casa por telefone, WhatsApp ou aplicativo.' },
-  { to: '/cardapio', chave: 'cardapio', icone: '📖', titulo: 'Cardápio', descricao: 'Pratos e bebidas de cada unidade, com preços. Dá para ouvir.' },
-  { to: '/unidades', chave: 'unidades', icone: '📍', titulo: 'Unidades', descricao: 'Endereços, horários, telefones e mapa.' },
+  { to: '/reservas', chave: 'reservas', Icone: CalendarDays, titulo: 'Reservas', descricao: 'Salões para o seu evento: veja quantas pessoas cabem e peça a sua data.' },
+  { to: '/delivery', chave: 'delivery', Icone: Bike, titulo: 'Delivery', descricao: 'Peça em casa por telefone, WhatsApp ou aplicativo.' },
+  { to: '/cardapio', chave: 'cardapio', Icone: BookOpen, titulo: 'Cardápio', descricao: 'Pratos e bebidas de cada unidade, com preços. Dá para ouvir.' },
+  { to: '/unidades', chave: 'unidades', Icone: MapPin, titulo: 'Unidades', descricao: 'Endereços, horários, telefones e mapa.' },
 ] as const
 
 /** Tela inicial da edição sem mesa. */
@@ -34,9 +35,12 @@ export function Inicio() {
             <li key={a.to}>
               <Link to={a.to} className="acao acao-com-icone" onClick={() => registrar(`inicio.${a.chave}`)}>
                 <span className="atalho-icone" aria-hidden="true">
-                  {a.icone}
+                  <a.Icone strokeWidth={1.75} />
                 </span>
-                <span className="acao-titulo">{a.titulo}</span>
+                <span className="acao-titulo">
+                  {a.titulo}
+                  <ArrowRight className="icone" strokeWidth={1.75} aria-hidden="true" />
+                </span>
                 <span className="acao-descricao">{a.descricao}</span>
               </Link>
             </li>

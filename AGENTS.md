@@ -51,7 +51,8 @@ currently renders the central.
   pronunciations.
 - **Accessibility is the product, not a layer.** Every action must be reachable
   by keyboard and announced; state changes go through a single `aria-live`
-  region; the Atkinson Hyperlegible typeface, high-contrast mode and large-text
+  region; the Atkinson Hyperlegible typeface (the sem-mesa edition uses its
+  variable "Next" cut for lighter headings), high-contrast mode and large-text
   mode are requirements, not preferences.
 - **Speech APIs are optional in the browser.** Every call site needs a spoken
   and visible fallback; never leave a blind user with silence and no explanation.
@@ -113,3 +114,9 @@ currently renders the central.
   `contagens` SQL in `app/server/metricas.ts`; change both together.
 - **Sem-mesa order is by the owner's priority**: Reservas, Delivery, Cardápio,
   Unidades (home tiles and bottom nav), one button per destination.
+- **Each edition has its own look.** `app/styles-classico.css` (completa, with
+  emojis) and `app/styles-ambar.css` (sem-mesa: amber/apricot/ivory/ink, soft
+  cards, Lucide line icons, no emojis), chosen in `__root.tsx` and in
+  `demo/main.tsx`. Use `<Icone nome=… />` (`app/components/Icone.tsx`) for any
+  icon shared by both editions; it draws the emoji or the line icon. The owner
+  asked to keep the completa look unchanged for now.

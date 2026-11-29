@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { useAcessibilidade } from './Acessibilidade'
 import { CARDAPIOS_EM_TEXTO } from '~/data/atendimento'
 import { lerCardapioEmTexto } from '~/lib/api'
@@ -183,7 +184,8 @@ export function CardapioTexto({
                       registrar('cardapio.ouvir-secao')
                       ouvir(fraseDaSecao(s))
                     }}>
-                    <span aria-hidden="true">🔊 </span>Ouvir<span className="sr-only"> a seção {s.nome}</span>
+                    <Volume2 className="icone" strokeWidth={1.75} aria-hidden="true" />
+                    Ouvir<span className="sr-only"> a seção {s.nome}</span>
                   </button>
                 </div>
                 <ul className="itens-do-cardapio">
@@ -205,7 +207,7 @@ export function CardapioTexto({
                           registrar('cardapio.ouvir-item')
                           ouvir(fraseDoItem(item))
                         }}>
-                        <span aria-hidden="true">🔊</span>
+                        <Volume2 className="icone" strokeWidth={1.75} aria-hidden="true" />
                         <span className="sr-only">Ouvir {item.nome}</span>
                       </button>
                     </li>

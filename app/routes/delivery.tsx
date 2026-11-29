@@ -2,6 +2,7 @@ import { Link, createFileRoute } from '@tanstack/react-router'
 import { BotaoOuvir } from '~/components/Acessibilidade'
 import { ListaDeCanais } from '~/components/Canais'
 import { canaisDoGrupo, cardapios, delivery } from '~/data/atendimento'
+import { Icone } from '~/components/Icone'
 import { registrar } from '~/lib/registrar'
 
 export const Route = createFileRoute('/delivery')({
@@ -47,7 +48,7 @@ function ListaDeTelefones({ titulo, numeros }: { titulo: string; numeros: string
               href={`tel:+55${delivery.ddd}${numero}`}
               onClick={() => registrar(`delivery.ligar.${numero}`)}
             >
-              <span aria-hidden="true">📞 </span>
+              <Icone nome="telefone" />
               <span className="sr-only">Ligar para </span>({delivery.ddd}) {formatar(numero)}
             </a>
           </li>

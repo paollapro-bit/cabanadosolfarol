@@ -17,7 +17,8 @@ import { Route as ApiEquipeReclamacoes } from '~/routes/api/equipe.reclamacoes'
 import { SEM_MESA } from '~/edicao'
 import { lerArquivoDoCardapio } from '~/lib/cardapioTexto'
 import cardapioDoSite from './cardapio-snapshot.js?raw'
-import '~/styles.css'
+import cssAmbar from '~/styles-ambar.css?inline'
+import cssClassico from '~/styles-classico.css?inline'
 import './demo.css'
 
 type Manipulador = (ctx: { request: Request; params: Record<string, string> }) => Promise<Response> | Response
@@ -52,6 +53,11 @@ window.fetch = async (entrada, init) => {
   if (url.pathname !== '/api/eventos') await new Promise((r) => setTimeout(r, 120)) // espera, como na rede
   return manipulador({ request, params: {} })
 }
+
+// Só o visual da edição em uso.
+const estilo = document.createElement('style')
+estilo.textContent = SEM_MESA ? cssAmbar : cssClassico
+document.head.prepend(estilo)
 
 // Na página não há documento próprio: a raiz desenha só o conteúdo, sem <html>.
 delete (Raiz.options as { shellComponent?: unknown }).shellComponent
