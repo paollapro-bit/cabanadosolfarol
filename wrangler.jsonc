@@ -7,9 +7,9 @@
   "observability": { "enabled": true },
   // Chamados, reservas, salões e o link do cardápio (documentos JSON).
   "d1_databases": [
-    { "binding": "DB", "database_name": "cabana-do-sol", "database_id": "local-cabana-do-sol" }
+    { "binding": "DB", "database_name": "cabana-do-sol", "database_id": "dec55267-2cc2-49cd-881a-722492f14312" }
   ],
   // Fotos dos salões.
-  "kv_namespaces": [{ "binding": "FOTOS", "id": "local-cabana-do-sol-fotos" }]
+  "kv_namespaces": [{ "binding": "FOTOS", "id": "faadadffcc684095ae7fd599bd59c337" }]
   // EQUIPE_PIN é um segredo: `npx wrangler secret put EQUIPE_PIN` (local: arquivo .dev.vars).
 }

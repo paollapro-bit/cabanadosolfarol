@@ -150,3 +150,6 @@ currently renders the central.
 - **Reservations have two types**: salão para evento (the salão lock applies)
   and mesa para almoço ou jantar (`tipo: 'mesa'`, no salão, optional arrival
   time 11h–23h30, never takes the `ocupacao` lock).
+- **Deploys go through `scripts/embutir-assets.mjs`** (see README): never call
+  plain `wrangler deploy` from Claude's environment, the assets upload fails
+  with 401 behind the proxy. Live sem-mesa Worker: `cabana-do-sol-central`.

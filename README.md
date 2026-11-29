@@ -126,17 +126,21 @@ a private Claude page for the owner to try the app before the Cloudflare deploy.
 
 ## Deploying to Cloudflare
 
-Once, create the resources and put their ids in `wrangler.jsonc` (the committed
-ids are local placeholders):
+Live (sem-mesa edition): https://cabana-do-sol-central.eucurti.workers.dev
+(Worker `cabana-do-sol-central` on the owner's account; the account's workers.dev
+subdomain is `eucurti`, shared with another app, so it is not renamed).
 
-```bash
-npx wrangler d1 create cabana-do-sol
-npx wrangler kv namespace create FOTOS
-npx wrangler secret put EQUIPE_PIN
-```
+The D1 database `cabana-do-sol` and KV namespace `FOTOS` already exist; their
+ids are in `wrangler.jsonc`. Deploy with `npm run deploy:sem-mesa` (or
+`npm run deploy` for the full edition). Both run `scripts/embutir-assets.mjs`,
+which embeds `dist/client` into the Worker and deploys without the separate
+static-assets upload: that upload authenticates with its own short-lived JWT,
+which the agent proxy in Claude's environment replaces with the account token.
 
-Then `npm run deploy`. The `documentos` table is created on first use, so there
-is no migration step.
+The staff code is a Worker secret, set once in the Cloudflare dashboard
+(Workers & Pages → the Worker → Settings → Variables and Secrets → Add →
+Secret, name `EQUIPE_PIN`) or with `npx wrangler secret put EQUIPE_PIN --name
+cabana-do-sol-central`. Tables are created on first use; there is no migration step.
 
 ## Roadmap
 
