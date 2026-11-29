@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useAcessibilidade } from '~/components/Acessibilidade'
 import { PainelDaEquipe, useEquipe } from '~/components/Equipe'
 import { atualizarReclamacao, listarReclamacoesDaEquipe } from '~/lib/api'
+import { linkDoWhatsApp } from '~/lib/whatsapp'
 import {
   ehEmail,
   fraseDaReclamacaoParaEquipe,
@@ -150,7 +151,7 @@ function CartaoDaReclamacao({
               <a className="botao botao-linha" href={`tel:+55${r.contato}`}>
                 Ligar: {formatarTelefone(r.contato)}
               </a>
-              <a className="botao botao-linha" href={`https://wa.me/55${r.contato}`} target="_blank" rel="noreferrer">
+              <a className="botao botao-linha" href={linkDoWhatsApp(r.contato) ?? undefined} target="_blank" rel="noreferrer">
                 WhatsApp<span className="sr-only"> (abre em outra aba)</span>
               </a>
             </>

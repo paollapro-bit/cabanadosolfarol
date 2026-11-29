@@ -3,6 +3,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useAcessibilidade } from '~/components/Acessibilidade'
 import { PainelDaEquipe, useEquipe } from '~/components/Equipe'
 import { atualizarReserva, listarReservasDaEquipe } from '~/lib/api'
+import { linkDoWhatsApp } from '~/lib/whatsapp'
 import {
   dataPorExtenso,
   formatarTelefone,
@@ -185,7 +186,7 @@ function Grupo({
                 </a>
                 <a
                   className="botao botao-linha"
-                  href={`https://wa.me/55${r.telefone}`}
+                  href={linkDoWhatsApp(r.telefone) ?? undefined}
                   target="_blank"
                   rel="noreferrer"
                 >

@@ -146,8 +146,9 @@ export const canais: Canal[] = [
     id: 'padaria',
     titulo: 'Pedidos da padaria',
     descricao: 'Faça o seu pedido da padaria pelo WhatsApp.',
-    // O link original vinha sem o 55; sem ele o WhatsApp lê 98 como código de país.
-    url: 'https://wa.me/559884041002',
+    // O link original vinha sem o 55 e no formato antigo de oito dígitos
+    // (98 8404-1002); o 9 do celular foi acrescentado pela regra da Anatel.
+    url: 'https://wa.me/5598984041002',
     grupo: 'pedidos',
   },
   {
