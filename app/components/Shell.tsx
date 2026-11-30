@@ -1,6 +1,7 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useReader } from '../lib/reader'
 import { Icon, type IconName } from './Icon'
+import { Logo } from './Logo'
 
 export function SkipLink() {
   return (
@@ -16,9 +17,8 @@ export function SkipLink() {
 export function Header() {
   return (
     <header className="mx-auto flex w-full max-w-2xl items-center justify-between gap-3 px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-2">
-      <Link to="/" className="group flex flex-col rounded-lg leading-none" aria-label="Veneza Gourmet, página inicial">
-        <span className="font-display text-[0.7rem] tracking-[0.32em] text-muted uppercase">Restaurante</span>
-        <span className="font-display text-xl tracking-[0.08em] text-brand-text uppercase">Veneza Gourmet</span>
+      <Link to="/" className="rounded-lg py-1 text-brand-text" aria-label="Restaurante Veneza Gourmet, página inicial">
+        <Logo className="h-11 sm:h-12" />
       </Link>
       <Link
         to="/acessibilidade"

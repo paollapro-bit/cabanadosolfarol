@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '../components/Icon'
+import { Logo } from '../components/Logo'
 import { ItemRow, ListenButton } from '../components/Menu'
 import { categoriesOf, featuredItems, itemsOf, restaurant, sections, type SectionId } from '../data/catalog'
 import { formatPrice } from '../lib/format'
@@ -36,10 +37,9 @@ function Home() {
         <div aria-hidden="true" className="pointer-events-none absolute -top-16 -right-16 size-56 rounded-full border border-white/15" />
         <div aria-hidden="true" className="pointer-events-none absolute -top-6 -right-6 size-36 rounded-full border border-white/10" />
         <p className="text-lg font-bold opacity-90">{hello}!</p>
-        <h1 id="titulo" className="mt-1 font-display text-[2.1rem] leading-[1.1] tracking-wide">
-          Restaurante
-          <br />
-          Veneza Gourmet
+        <h1 id="titulo" className="mt-4 mb-1 text-[#FFF8F0]">
+          <span className="sr-only">Restaurante Veneza Gourmet</span>
+          <Logo className="w-full max-w-xs" />
         </h1>
         <p className="mt-3 max-w-sm text-lg leading-snug opacity-90">
           Um cardápio que lê para você. Escolha com calma e com autonomia.
