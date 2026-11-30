@@ -39,7 +39,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: 473d77ba794c57b384b59a64b8fde593
         run: |
           # Remove espaços/quebras de linha que possam ter vindo ao colar o token.
-          export CLOUDFLARE_API_TOKEN="$(printf '%s' "$TOKEN_BRUTO" | tr -d '[:space:]')"
+          # Aceita o token mesmo que tenha sido colado com "Bearer", aspas ou o comando de teste do Cloudflare.
+          TOKEN="$(printf '%s' "$TOKEN_BRUTO" | grep -oE 'cfat_[A-Za-z0-9_-]+|[A-Za-z0-9_-]{40,}' | grep -v '^[0-9a-f]\{32\}$' | head -1)"
+          if [ -z "$TOKEN" ]; then echo "::error::O segredo CLOUDFLARE_API_TOKEN não contém um token válido."; exit 1; fi
+          echo "Token com ${#TOKEN} caracteres, começa por ${TOKEN:0:5}"
+          export CLOUDFLARE_API_TOKEN="$TOKEN"
           # Cria o projeto na primeira vez (ignora o erro se já existir).
           npx --yes wrangler@4 pages project create minha-escala-lorena --production-branch=main || true
           npx --yes wrangler@4 pages deploy dist --project-name=minha-escala-lorena --branch=main --commit-dirty=true
