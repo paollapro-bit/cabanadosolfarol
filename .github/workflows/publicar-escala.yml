@@ -1,9 +1,8 @@
 # Publica a app Minha Escala (versão da Lorena) no Cloudflare Pages,
 # no mesmo projeto e link: https://minha-escala-lorena.pages.dev
 # Corre sozinho sempre que há alterações em minha-escala/ no ramo minha-escala.
-# Precisa de dois segredos no GitHub (Settings → Secrets and variables → Actions):
+# Precisa de um segredo no GitHub (Settings → Secrets and variables → Actions):
 #   CLOUDFLARE_API_TOKEN  (permissão Account → Cloudflare Pages → Edit)
-#   CLOUDFLARE_ACCOUNT_ID
 name: Publicar escala no Cloudflare
 
 on:
@@ -38,5 +37,7 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: 473d77ba794c57b384b59a64b8fde593
+          # Cria o projeto na primeira vez (ignora o erro se já existir) e publica.
+          preCommands: npx wrangler pages project create minha-escala-lorena --production-branch=main || true
           command: pages deploy minha-escala/dist --project-name=minha-escala-lorena --branch=main --commit-dirty=true
