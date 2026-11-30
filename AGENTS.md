@@ -41,7 +41,7 @@ and 2 are built; next is Milestone 3 (the managed catalog).
   mode are requirements, not preferences.
 - **Speech APIs are optional in the browser.** Every call site needs a spoken
   and visible fallback; never leave a blind user with silence and no explanation.
-- The logo (`public/logo-veneza.png`) is white-on-transparent lettering cut out
+- The logo (`app/assets/logo-veneza.png`) is white-on-transparent lettering cut out
   of page 1 of the restaurant's Canva design "Postagem - VENEZA (Story)". It is
   used as a CSS mask (`.logo-mark`, `app/components/Logo.tsx`) so it takes the
   text colour of each theme. It is decorative: always pair it with real text.

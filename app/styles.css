@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Varre as classes em app/ mesmo quando o build parte de outra raiz (prévia em preview/). */
+@source './';
 @import '@fontsource/atkinson-hyperlegible/400.css';
 @import '@fontsource/atkinson-hyperlegible/700.css';
 @import '@fontsource/marcellus/400.css';
@@ -255,8 +257,8 @@ a {
   display: block;
   aspect-ratio: 1605 / 406;
   background-color: currentColor;
-  -webkit-mask: url('/logo-veneza.png') center / contain no-repeat;
-  mask: url('/logo-veneza.png') center / contain no-repeat;
+  -webkit-mask: url('./assets/logo-veneza.png') center / contain no-repeat;
+  mask: url('./assets/logo-veneza.png') center / contain no-repeat;
 }
 
 @media (forced-colors: active) {

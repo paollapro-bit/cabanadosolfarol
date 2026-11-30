@@ -1,4 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { STORAGE_KEY } from './preferences-boot'
+
+export { preferencesBootScript } from './preferences-boot'
 
 export type ThemeChoice = 'auto' | 'claro' | 'escuro'
 
@@ -10,14 +13,7 @@ export interface Preferences {
   rate: number
 }
 
-const STORAGE_KEY = 'veneza:preferencias'
 const DEFAULTS: Preferences = { theme: 'auto', highContrast: false, largeText: false, rate: 1 }
-
-/**
- * Roda no <head> antes da pintura para aplicar tema, contraste e tamanho do
- * texto sem "piscar" o tema padrão.
- */
-export const preferencesBootScript = `try{var p=JSON.parse(localStorage.getItem('${STORAGE_KEY}')||'{}'),d=document.documentElement;if(p.theme==='claro')d.dataset.theme='light';if(p.theme==='escuro')d.dataset.theme='dark';if(p.highContrast)d.dataset.contrast='high';if(p.largeText)d.dataset.text='large'}catch(e){}`
 
 function read(): Preferences {
   try {

@@ -34,6 +34,7 @@ npm install
 npm run dev        # http://localhost:3000, com emulação da Netlify
 npm test           # testes do motor de fala, da busca e do catálogo
 npm run build      # gera dist/client para a Netlify
+npm run preview:html  # gera preview/cardapio-veneza.html, o app inteiro num único HTML
 ```
 
 ## Roteiro
