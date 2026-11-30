@@ -74,7 +74,7 @@ const ICON={
  phone:'<path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
- left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',
+ left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',close:'<path d="M6 6l12 12M18 6 6 18"/>',
  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
@@ -106,7 +106,7 @@ let cart=store.get('veneza_cart',{});
 for(const id of Object.keys(cart)) if(!ITENS.some(i=>i.id===id&&!i.semPedido)) delete cart[id];
 const qtd=()=>Object.values(cart).reduce((a,b)=>a+b,0);
 const subtotal=()=>ITENS.reduce((a,it)=>a+(it.preco||0)*(cart[it.id]||0),0);
-function setQty(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id])delete cart[id];store.set('veneza_cart',cart);
+function setQty(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);if(!cart[id]){delete cart[id];if(notes[id]){delete notes[id];store.set('veneza_obs',notes)}}store.set('veneza_cart',cart);
   document.querySelectorAll(`[data-q="${id}"]`).forEach(e=>e.textContent=cart[id]||0);renderCartbar();if(d>0)toast('Adicionado ao pedido')}
 function qtyCtl(it){
   if(it.semPedido) return `<span class="consult">Sob consulta</span>`;
@@ -175,18 +175,103 @@ function pickCenter(){
   openDrawer(railList[best]);
 }
 function openDrawer(it){
-  const d=$('#drawer'),cat=catDe(it.cat);d.classList.remove('open');
-  setTimeout(()=>{$('#drawerBody').innerHTML=`<div class="drawer-inner">
-    <div class="drawer-head"><div><span class="eyebrow">${esc(it.catNome)}</span><h3>${esc(it.nome)}</h3></div></div>
-    <div class="gallery" aria-label="Fotos de ${esc(it.nome)}">${it.fotos_lbl.map((l,i)=>`<figure><div class="ph">${art(it,i)}</div><figcaption>${esc(l)}</figcaption></figure>`).join('')}</div>
-    ${it.desc?`<p style="color:var(--muted);margin:14px 0 0">${esc(it.desc)}</p>`:''}
-    ${cat.nota?`<p class="cat-note">${esc(cat.nota)}</p>`:''}
-    ${it.tags.length?`<div class="amen">${it.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}
-    <div class="add-row"><span class="big price">${brl(it.preco)}</span>${qtyCtl(it)}</div>
-    ${it.semPedido?'':`<div class="drawer-cta" style="${temWa?'':'grid-template-columns:1fr'}"><button type="button" class="btn btn-primary" data-plus="${it.id}">Adicionar</button>
-      ${temWa?`<a class="btn btn-ghost" href="${wa('Olá! Tenho uma dúvida sobre o prato '+it.nome+'.')}" target="_blank" rel="noopener">${ic('chat')}Dúvida</a>`:''}</div>`}</div>`;
-    d.classList.add('open')},140);
+  const d=$('#drawer');d.classList.remove('open');
+  setTimeout(()=>{const body=$('#drawerBody');body.innerHTML=`<div class="drawer-inner">${fichaHTML(it,'drawer')}</div>`;mountFicha(body,it,'drawer');d.classList.add('open')},140);
 }
+
+/* ---------- Ficha do prato: painel do carrossel e folha do cardápio ---------- */
+// Sugestões de harmonização: sempre itens reais do cardápio.
+const PARES={
+  brancos:['vinhos-brancos--viento-del-mar-sauvignon-blanc','vinho-taca--viento-del-mar-branco','espumantes--chandon-reserve-brut'],
+  tintos:['vinhos-tintos--chac-chac-malbec','vinhos-tintos--tarapaca-cosecha-carmenere','vinho-taca--isla-negra-reserva-cabernet'],
+  italianos:['vinhos-tintos--torre-romanica-rosso','vinhos-tintos--lambrusco-rosso','vinho-taca--naturelle-tinto-suave'],
+  aves:['vinho-taca--viento-del-mar-branco','vinho-taca--isla-negra-reserva-cabernet','soft-drinks--limonada-suica'],
+  geladas:['chopp--chopp-heineken-400-ml','cervejas--heineken-long-neck','soft-drinks--suco-de-laranja-natural'],
+  almoco:['soft-drinks--suco-de-laranja-natural','soft-drinks--limonada-suica','vinho-taca--isla-negra-reserva-cabernet'],
+  leves:['soft-drinks--limonada-suica','soft-drinks--suco-de-laranja-natural','vinho-taca--viento-del-mar-branco'],
+  petiscos:['entradas--pasteis','entradas--bolinho-de-bacalhau','entradas--fritas'],
+  frios:['entradas--tabua-de-frios','entradas--bolinho-de-bacalhau','entradas--isca-de-peixe'],
+  entradas:['chopp--chopp-heineken-400-ml','drinks--caipirinha','cervejas--heineken-long-neck'],
+};
+const MAR=/camar|salm|peix|pescad|lagost|bacalhau/i;
+const BEBIDA=new Set(['cervejas','chopp','doses','cachacas','drinks','vinhos-tintos','vinhos-brancos','espumantes','vinhos-formatos-especiais','vinho-taca']);
+function combina(it){
+  const c=it.cat,mar=MAR.test(it.nome+' '+(it.desc||''));
+  const k=['adicionais-executivos','adicionais-hamburguer','espaco-veneza','soft-drinks','cafe'].includes(c)?null
+    :c.startsWith('vinho')||c==='espumantes'?'frios'
+    :BEBIDA.has(c)?'petiscos'
+    :['hamburgueres','sanduiches'].includes(c)?'geladas'
+    :c==='executivos-leves'?'leves'
+    :c==='entradas'&&!mar?'entradas'
+    :mar?'brancos'
+    :c==='massas'?'italianos'
+    :c==='aves'?'aves'
+    :c==='executivos'?'almoco'
+    :'tintos';
+  return k?PARES[k].map(id=>ITENS.find(i=>i.id===id)).filter(x=>x&&x.id!==it.id):[];
+}
+let notes=store.get('veneza_obs',{});
+// "Escolha 3 acompanhamentos: a, b ou c." vira título + etiquetas; outras notas ficam em texto.
+function notaHTML(n){
+  const m=n.match(/^([^:.]+):\s*(.+?)\.?$/);
+  if(!m)return `<p class="cat-note">${esc(n)}</p>`;
+  const lista=m[2].split(/,\s*|\s+ou\s+/).filter(Boolean);
+  return `<div class="ficha-opcoes"><p class="ficha-opcoes-t">${esc(m[1])}</p><ul>${lista.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+function fichaHTML(it,ctx){
+  const cat=catDe(it.cat),pares=combina(it),noPedido=cart[it.id]||0;
+  const badges=[...(it.destaque?['<span class="badge star">Destaque da casa</span>']:[]),...it.tags.map(t=>`<span class="badge">${esc(t)}</span>`)];
+  return `<div class="ficha">
+    <span class="eyebrow">${esc(it.catNome)}</span>
+    <h3 class="ficha-nome" id="${ctx}-nome">${esc(it.nome)}</h3>
+    ${badges.length?`<div class="ficha-badges">${badges.join('')}</div>`:''}
+    ${it.fotos.length>1?`<div class="gallery" aria-label="Fotos de ${esc(it.nome)}">${it.fotos.map((_,i)=>`<figure><div class="ph">${art(it,i)}</div><figcaption>${esc(it.fotos_lbl[i]||'')}</figcaption></figure>`).join('')}</div>`:''}
+    ${it.desc&&!(cat&&cat.nota&&cat.nota.startsWith(it.desc.replace(/\.$/,'')))?`<p class="ficha-desc">${esc(it.desc)}</p>`:''}
+    ${cat&&cat.nota?notaHTML(cat.nota):''}
+    <p class="ficha-preco price">${brl(it.preco)}</p>
+    ${pares.length?`<div class="rule" aria-hidden="true"><span>${BEBIDA.has(it.cat)?'Para acompanhar':'Combina com'}</span></div>
+      <h4 class="sr-only">${BEBIDA.has(it.cat)?'Para acompanhar':'Combina com'}</h4>
+      <div class="pair">${pares.map(p=>`<div class="pair-card"><small>${esc(p.tags[0]||p.catNome)}</small><b>${esc(p.nome)}</b>
+        <div class="row"><span class="price">${brl(p.preco)}</span><button type="button" data-plus="${p.id}" aria-label="Adicionar ${esc(p.nome)} ao pedido">+</button></div></div>`).join('')}</div>`:''}
+    ${it.semPedido?`<div class="notice" style="margin-top:18px">${ic('info')}<span>Pacote sob consulta. Fale com a equipe para reservar.</span></div>
+      <a class="btn btn-primary btn-block" style="margin-top:12px" href="#/reservar">${ic('cal')}Reservar</a>`
+    :`<div class="ficha-obs"><label for="${ctx}-obs">Alguma observação?</label>
+      <textarea class="input" id="${ctx}-obs" rows="2" placeholder="Ex.: sem cebola, ponto da carne">${esc(notes[it.id]||'')}</textarea></div>
+    <div class="ficha-acao">
+      <div class="qty" role="group" aria-label="Quantidade"><button type="button" data-fq="-1" aria-label="Diminuir quantidade">−</button><span data-fqv>1</span><button type="button" data-fq="1" aria-label="Aumentar quantidade">+</button></div>
+      <button type="button" class="btn btn-primary" data-fadd><span>Adicionar</span><span class="price" data-ftotal>${brl(it.preco)}</span></button></div>
+    <p class="ficha-status" data-fstatus aria-live="polite">${noPedido?`Você já tem ${noPedido} no pedido.`:''}</p>`}
+    ${temWa?`<a class="ficha-help" href="${wa('Olá! Tenho uma dúvida sobre '+it.nome+'.')}" target="_blank" rel="noopener">${ic('chat','width="18" height="18"')}Dúvida sobre este item? Fale no WhatsApp</a>`:''}
+  </div>`;
+}
+function mountFicha(root,it,ctx){
+  const add=root.querySelector('[data-fadd]');if(!add)return;
+  let q=1;const val=root.querySelector('[data-fqv]'),tot=root.querySelector('[data-ftotal]'),st=root.querySelector('[data-fstatus]');
+  const upd=()=>{val.textContent=q;tot.textContent=brl(it.preco*q);add.firstElementChild.textContent=q>1?`Adicionar ${q}`:'Adicionar'};
+  root.querySelectorAll('[data-fq]').forEach(b=>b.onclick=()=>{q=Math.max(1,Math.min(20,q+ +b.dataset.fq));upd()});
+  add.onclick=()=>{
+    const obs=root.querySelector(`#${ctx}-obs`).value.trim();
+    cart[it.id]=(cart[it.id]||0)+q;store.set('veneza_cart',cart);
+    if(obs)notes[it.id]=obs;else delete notes[it.id];store.set('veneza_obs',notes);
+    document.querySelectorAll(`[data-q="${it.id}"]`).forEach(e=>e.textContent=cart[it.id]);
+    st.textContent=`Adicionado. Você tem ${cart[it.id]} no pedido.`;toast(`${q}× ${it.nome} no pedido`);
+    q=1;upd();renderCartbar();
+  };
+}
+let sheetOpener=null;
+function openSheet(it,opener){
+  closeSheet();sheetOpener=opener||null;
+  const bd=document.createElement('div');bd.className='sheet-bd';bd.id='sheetBd';
+  bd.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-nome"><button type="button" class="sheet-close" aria-label="Fechar">${ic('close','width="20" height="20"')}</button>${fichaHTML(it,'sheet')}</div>`;
+  document.body.appendChild(bd);document.body.style.overflow='hidden';
+  mountFicha(bd,it,'sheet');
+  bd.onclick=e=>{if(e.target===bd)closeSheet()};
+  bd.querySelector('.sheet-close').onclick=closeSheet;
+  bd.querySelector('.sheet-close').focus();
+}
+function closeSheet(){const bd=$('#sheetBd');if(!bd)return;bd.remove();document.body.style.overflow='';const o=sheetOpener;sheetOpener=null;if(o&&document.contains(o))o.focus()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',e=>{const f=e.target.closest('[data-ficha]');if(f){const it=ITENS.find(i=>i.id===f.dataset.ficha);it&&openSheet(it,f)}});
 
 /* ---------- Cardápio ---------- */
 function viewCardapio(){
@@ -202,7 +287,7 @@ function mountCardapio(){
     $('#menuList').innerHTML=CATEGORIAS.map(c=>{const its=ITENS.filter(i=>i.cat===c.id&&(!q||norm(i.nome+' '+(i.desc||'')+' '+i.tags.join(' ')+' '+c.nome).includes(q)));if(!its.length)return '';any=true;
       return `<section class="section" id="cat-${c.id}" style="margin-top:24px"><h2 style="font-size:22px">${esc(c.nome)}</h2>
         ${c.nota?`<p class="cat-note">${esc(c.nota)}</p>`:''}${c.alcool?`<p class="note" style="margin:4px 0 0">${esc(CONFIG.avisoAlcool)}</p>`:''}
-        ${its.map(it=>`<div class="menu-item"><div class="mi"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco)}${it.tags.length?' · '+esc(it.tags.join(' · ')):''}${it.desc?' · '+esc(it.desc):''}</span></div>${qtyCtl(it)}</div>`).join('')}</section>`}).join('');
+        ${its.map(it=>`<div class="menu-item"><button type="button" class="mi mi-btn" data-ficha="${it.id}"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco)}${it.tags.length?' · '+esc(it.tags.join(' · ')):''}${it.desc?' · '+esc(it.desc):''}</span></button>${qtyCtl(it)}</div>`).join('')}</section>`}).join('');
     $('#mEmpty').hidden=any};
   $('#q').oninput=render;render();
   document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));el&&el.scrollIntoView({behavior:'smooth'})});
@@ -221,7 +306,7 @@ function viewPedido(){
   const sub=subtotal(),taxa=CONFIG.taxaServico?sub*CONFIG.taxaServico/100:0;
   const soIfood=tipo==='Delivery'&&!waTexto;
   return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><h1 style="font-size:30px">Meu pedido</h1></div>
-    ${its.map(it=>`<div class="menu-item"><div class="mi"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco*cart[it.id])}</span></div>${qtyCtl(it)}</div>`).join('')}
+    ${its.map(it=>`<div class="menu-item"><button type="button" class="mi mi-btn" data-ficha="${it.id}"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco*cart[it.id])}${notes[it.id]?' · Obs.: '+esc(notes[it.id]):''}</span></button>${qtyCtl(it)}</div>`).join('')}
     <div class="summary" style="margin-top:14px"><div><span>Subtotal</span><b class="price">${brl(sub)}</b></div>${taxa&&tipo==='Mesa'?`<div><span>Serviço (${CONFIG.taxaServico}%)</span><b class="price">${brl(taxa)}</b></div>`:''}</div>
     <form id="pform"><span class="f" style="display:block;font-weight:600;font-size:14px;margin:18px 0 6px">Como você quer receber?</span>
       <div class="seg" role="group" aria-label="Forma de receber">${['Mesa','Retirada','Delivery'].map(t=>`<button type="button" data-tipo="${t}" aria-pressed="${t===tipo}">${t}</button>`).join('')}</div>
@@ -244,7 +329,7 @@ function mountPedido(){
     if(tipo!=='Mesa'&&!v('nome'))return err('Informe um nome.');
     if(tipo==='Delivery'&&!v('end'))return err('Informe o endereço de entrega.');
     err('');
-    const linhas=ITENS.filter(it=>cart[it.id]).map(it=>`${cart[it.id]}x ${it.nome} — ${brl(it.preco*cart[it.id])}`);
+    const linhas=ITENS.filter(it=>cart[it.id]).map(it=>`${cart[it.id]}x ${it.nome} — ${brl(it.preco*cart[it.id])}${notes[it.id]?'\n   Obs.: '+notes[it.id]:''}`);
     const msg=`Pedido (${tipo}) — ${CONFIG.nome}\n${tipo==='Mesa'?'Mesa: '+v('mesa'):'Nome: '+v('nome')}${tipo==='Delivery'?'\nEndereço: '+v('end'):''}\n\n${linhas.join('\n')}\n\nSubtotal: ${brl(subtotal())}${v('pobs')?'\nObs.: '+v('pobs'):''}`;
     // O link é um <a> comum: abrir janelas por script é bloqueado em vários navegadores embutidos.
     const r=$('#presult');
@@ -261,7 +346,7 @@ function mountPedido(){
     const pwa=$('#pwa');if(pwa)pwa.onclick=()=>{try{navigator.clipboard.writeText(msg).then(()=>toast('Pedido copiado: cole na conversa'),()=>{})}catch(e){}};
     $('#pcopy').onclick=()=>{const sel=()=>{const rg=document.createRange();rg.selectNodeContents($('#porder'));const s=getSelection();s.removeAllRanges();s.addRange(rg);toast('Texto selecionado: copie pelo menu')};
       try{navigator.clipboard.writeText(msg).then(()=>toast('Pedido copiado'),sel)}catch(e){sel()}};
-    $('#pnovo').onclick=()=>{cart={};store.set('veneza_cart',cart);route()};
+    $('#pnovo').onclick=()=>{cart={};notes={};store.set('veneza_cart',cart);store.set('veneza_obs',notes);route()};
   };
 }
 
@@ -338,6 +423,6 @@ function route(){
   renderCartbar();
   if(anchor){const el=document.getElementById(anchor);el&&setTimeout(()=>el.scrollIntoView({behavior:'smooth'}),50)}else window.scrollTo(0,0);
 }
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>{closeSheet();route()});
 window.addEventListener('resize',()=>{activeIdx=-1;pickCenter()});
 route();
