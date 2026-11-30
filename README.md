@@ -1,43 +1,41 @@
-# Cardápio Falado Acessível
+# Cardápio Falado — Restaurante Veneza Gourmet
 
-A spoken, screen-reader-first digital menu for the Cabana do Sol restaurant
-(São Luís and Imperatriz, Maranhão — serving since 1994). The goal is that a
-blind or low-vision guest can browse the full menu, hear every dish read aloud
-in Brazilian Portuguese with its price spoken in words, and choose on their own,
-without asking a waiter to read the menu to them.
+Um cardápio digital acessível e falado para o Restaurante Veneza Gourmet. Qualquer
+cliente — inclusive pessoas cegas ou com baixa visão — navega pelo cardápio,
+ouve cada prato em português com o preço por extenso e escolhe com autonomia.
 
-## Current state
+## O que já funciona
 
-This repository holds the product definition and roadmap. The reference
-implementation at `https://cardapio-ace-khnevlcx.manus.space/` was analysed in
-detail and the full menu (25 categories, 242 items with codes, descriptions,
-service types, options and prices in cents) is available from its public
-endpoint:
+- **Início**: boas-vindas, botão "Ouvir apresentação", busca, cinco seções
+  (Pratos, Lanches, Bebidas, Adega e drinks, Espaço Veneza), destaques da casa,
+  self service, delivery pelo iFood.
+- **Cardápio → categoria → prato**, com "anterior / próximo" dentro da categoria.
+- **Leitura em voz alta** de um prato, de uma categoria inteira em sequência, de
+  uma seção ou do cardápio completo, com painel "Lendo agora" (pausar, repetir,
+  anterior, próximo, parar) que continua ao trocar de tela.
+- **Busca** por texto (sem acento, tolera plural) e **por voz**, com respostas faladas.
+- **Ajustes**: letras grandes, alto contraste, tema claro/escuro e velocidade da voz.
 
-```
-curl 'https://cardapio-ace-khnevlcx.manus.space/api/trpc/menu.catalog?input=%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D'
-```
+O conteúdo vem de `app/data/catalog.ts`, transcrito do cardápio publicado em
+`restaurantevenezagourmet.my.canva.site` (páginas 1–9, 11 e 12; **a página 10 ainda
+falta**).
 
-That response is the source for the menu fixture in Milestone 1. See `PLAN.md`
-for the numbered build order.
+## Tecnologias
 
-## Planned technologies
+- **TanStack Start** na Netlify (`@netlify/vite-plugin-tanstack-start`)
+- **Tailwind CSS 4**, fonte Atkinson Hyperlegible (Marcellus só na marca)
+- **Web Speech API** — `SpeechSynthesis` para ler, `SpeechRecognition` para a busca por voz
+- Próximos marcos: Netlify DB + Drizzle para o cardápio editável, Netlify Identity para a área da equipe
 
-- **TanStack Start** on Netlify (scaffolded from the Netlify `marketing` template)
-- **Tailwind CSS**, Atkinson Hyperlegible typeface, dark / high-contrast / large-text modes
-- **Web Speech API** — `SpeechSynthesis` for reading, `SpeechRecognition` for voice search
-- **Netlify DB (Postgres) + Drizzle ORM** for the editable catalog
-- **Netlify Identity** for the restaurant's admin area
-
-## Running locally
+## Rodando localmente
 
 ```bash
 npm install
-netlify dev --port 8889
+npm run dev        # http://localhost:3000, com emulação da Netlify
+npm test           # testes do motor de fala, da busca e do catálogo
+npm run build      # gera dist/client para a Netlify
 ```
 
-## Roadmap
+## Roteiro
 
-`PLAN.md` breaks the product into five milestones: the spoken menu surface,
-voice search, the managed catalog in Netlify DB, the staff admin area, and the
-in-venue rollout (QR codes, offline support, accessibility audit).
+Veja `PLAN.md`.

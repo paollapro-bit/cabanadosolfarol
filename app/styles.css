@@ -1,0 +1,251 @@
+@import 'tailwindcss';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/marcellus/400.css';
+
+/*
+ * Paleta Veneza: vinho (#4D0008 → #D00018) sobre creme, inspirada no próprio
+ * cardápio impresso. Todo texto atende WCAG AA (4,5:1) nos três temas.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f8f3ec;
+  --surface: #ffffff;
+  --surface-2: #f1e8de;
+  --ink: #24161a;
+  --muted: #5e4e50;
+  --line: #e2d4c5;
+  --brand: #830010;
+  --brand-strong: #4d0008;
+  --brand-text: #830010;
+  --brand-soft: #f7e3e3;
+  --on-brand: #ffffff;
+  --focus: #0b57d0;
+  --nav-bg: #830010;
+  --nav-ink: #ffe9ec;
+  --nav-active-bg: #ffffff;
+  --nav-active-ink: #830010;
+  --hero: linear-gradient(150deg, #4d0008 0%, #67000b 45%, #9d0013 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #140c0d;
+    --surface: #1f1517;
+    --surface-2: #2b1e20;
+    --ink: #f6eee6;
+    --muted: #cbbab3;
+    --line: #3c2b2d;
+    --brand: #b60016;
+    --brand-strong: #67000b;
+    --brand-text: #ff9aa3;
+    --brand-soft: #3a1418;
+    --on-brand: #ffffff;
+    --focus: #8ab4ff;
+    --nav-bg: #2b0004;
+    --nav-ink: #f3d6da;
+    --nav-active-bg: #b60016;
+    --nav-active-ink: #ffffff;
+    --hero: linear-gradient(150deg, #2b0004 0%, #4d0008 50%, #830010 100%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #140c0d;
+  --surface: #1f1517;
+  --surface-2: #2b1e20;
+  --ink: #f6eee6;
+  --muted: #cbbab3;
+  --line: #3c2b2d;
+  --brand: #b60016;
+  --brand-strong: #67000b;
+  --brand-text: #ff9aa3;
+  --brand-soft: #3a1418;
+  --on-brand: #ffffff;
+  --focus: #8ab4ff;
+  --nav-bg: #2b0004;
+  --nav-ink: #f3d6da;
+  --nav-active-bg: #b60016;
+  --nav-active-ink: #ffffff;
+  --hero: linear-gradient(150deg, #2b0004 0%, #4d0008 50%, #830010 100%);
+}
+
+/* Alto contraste: preto, branco e amarelo, sem gradientes. Vale sobre qualquer tema. */
+:root[data-contrast='high'] {
+  color-scheme: dark;
+  --bg: #000000;
+  --surface: #000000;
+  --surface-2: #000000;
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --line: #ffffff;
+  --brand: #ffe500;
+  --brand-strong: #000000;
+  --brand-text: #ffe500;
+  --brand-soft: #000000;
+  --on-brand: #000000;
+  --focus: #00e5ff;
+  --nav-bg: #000000;
+  --nav-ink: #ffffff;
+  --nav-active-bg: #ffe500;
+  --nav-active-ink: #000000;
+  --hero: #000000;
+}
+
+:root[data-text='large'] {
+  font-size: 125%;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-text: var(--brand-text);
+  --color-brand-soft: var(--brand-soft);
+  --color-on-brand: var(--on-brand);
+  --font-sans: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Marcellus', 'Atkinson Hyperlegible', Georgia, serif;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root[data-contrast='high'] .font-display {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Títulos recebem foco programático ao trocar de página; sem contorno visual. */
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.hero {
+  background: var(--hero);
+  color: #fff8f0;
+}
+
+:root[data-contrast='high'] .hero {
+  border: 2px solid #ffffff;
+}
+
+/* Botão claro dentro do hero: no alto contraste vira amarelo com texto preto. */
+:root[data-contrast='high'] .hc-invert {
+  background: #ffe500;
+  color: #000000;
+}
+
+.nav-pill {
+  background: var(--nav-bg);
+}
+
+:root[data-contrast='high'] .nav-pill {
+  border: 2px solid #ffffff;
+}
+
+.nav-link {
+  color: var(--nav-ink);
+}
+
+.nav-link:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -3px;
+}
+
+.nav-link[aria-current='page'] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-ink);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barrinhas animadas do painel "Lendo agora". */
+.reading-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 20px;
+  height: 18px;
+  color: var(--brand-text);
+}
+
+.reading-bars i {
+  display: block;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: currentColor;
+  transform-origin: bottom;
+  animation: bars 0.9s ease-in-out infinite;
+}
+
+.reading-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+
+.reading-bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+
+.reading-bars.is-paused i {
+  animation: none;
+  transform: scaleY(0.35);
+}
+
+@keyframes bars {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

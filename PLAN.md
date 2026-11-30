@@ -1,9 +1,10 @@
 # Product roadmap — Cardápio Falado Acessível
 
-A spoken menu for Cabana do Sol. Each milestone is self-contained and leaves the
+A spoken menu for Restaurante Veneza Gourmet (originally planned for Cabana do Sol;
+retargeted to Veneza Gourmet). Each milestone is self-contained and leaves the
 product usable.
 
-## Milestone 1 — The spoken menu surface
+## Milestone 1 — The spoken menu surface ✅ done
 
 Scaffold the app and build the guest-facing screens with the menu as a typed
 fixture module (`app/data/catalog.ts`), so the reading experience can be
@@ -11,11 +12,9 @@ finished before any database exists.
 
 - Mobile-first shell: brand header, bottom navigation (Início / Categorias /
   Buscar / Ouvir tudo), skip link, `aria-live` announcement region.
-- **Home** — eyebrow "Desde 1994 · São Luís e Imperatriz", the invitation
-  "Um cardápio falado, simples e acessível para você escolher com autonomia.",
-  and large primary actions: hear the house presentation, hear the category
-  list, hear the complete menu, open the menu, search.
-- **Categories** — all 25 categories, each announcing how many items it holds.
+- **Home** — time-of-day greeting, the Veneza wordmark, "Ouvir apresentação",
+  search, the five sections, house highlights, self service, iFood, Espaço Veneza.
+- **Categories** — 24 categories grouped in 5 sections, each with its item count.
 - **Category** — the dishes in order, with continuous sequential reading
   ("1º item…", "2º item…") that can be paused, repeated and skipped.
 - **Item detail** — name, optional code, service type, description, options,
@@ -26,7 +25,7 @@ finished before any database exists.
   exposed with `aria-pressed`.
 - Persistent "reading now" dock with pause / repeat / previous / next / stop.
 
-## Milestone 2 — Voice search
+## Milestone 2 — Voice search ✅ done
 
 - Text search across dish name, description, options and category.
 - Microphone search via `SpeechRecognition` with spoken results ("Encontrei 3
@@ -34,11 +33,14 @@ finished before any database exists.
   blocked or the browser has no support.
 - Graceful degradation to text search wherever recognition is unavailable.
 
+Open item: page 10 of the printed menu was not transcribed (it was not among the
+screenshots provided). Ask the restaurant for it and add it to `app/data/catalog.ts`.
+
 ## Milestone 3 — The managed catalog
 
-- Netlify DB schema in `db/schema.ts`: `categories` (name, note, sort order) and
+- Netlify DB schema in `db/schema.ts`: `categories` (section, name, note, sort order) and
   `items` (category, code, name, description, price in cents, service type, unit
-  count, options text, optional pre-written spoken text, active flag).
+  count, price unit, options text, tags, optional pre-written spoken text, active flag).
 - Seed from the Milestone 1 fixture, then read the catalog through a Netlify
   function so menu changes no longer require a deploy.
 - Keep prices as integer cents end to end — the spoken formatter depends on it.

@@ -2,20 +2,25 @@
 
 ## What this is
 
-An accessible spoken menu for the Cabana do Sol restaurant. Read `PLAN.md`
-first and continue from the lowest unfinished milestone — Milestone 1 (the
-guest-facing spoken menu screens) has not been built yet.
+An accessible spoken menu for Restaurante Veneza Gourmet (the repository name
+still says Cabana do Sol, the restaurant it was first planned for). Read
+`PLAN.md` first and continue from the lowest unfinished milestone — Milestones 1
+and 2 are built; next is Milestone 3 (the managed catalog).
 
 ## Intended architecture
 
-- TanStack Start app on Netlify, scaffolded from the Netlify `marketing`
-  template. The index route must render the menu itself, never template copy.
+- TanStack Start app on Netlify, hand-scaffolded with `srcDirectory: 'app'`
+  (see `vite.config.ts`). The index route renders the menu itself.
 - `app/data/catalog.ts` — the menu fixture: `categories` and `items`, typed, in
   one module so Milestone 3 can swap it for a database read behind the same
   shape. Do not scatter menu content through components.
 - `app/lib/speech.ts` — everything touching the Web Speech API: utterance
-  construction, the sequential reading queue, and the price-to-words formatter.
-  Keep it out of components so it can be tested directly.
+  construction, the sequential reading queue, the price-to-words formatter and
+  voice recognition. Keep it out of components so it can be tested directly.
+- `app/lib/readings.ts` — what each "Ouvir" button reads (segment lists).
+- `app/lib/reader.tsx` — React wrapper around the queue plus the single
+  `aria-live` region (`announce`). `app/lib/preferences.tsx` — theme, contrast,
+  large text and voice rate, applied as `data-*` attributes on `<html>`.
 - `db/schema.ts` — Drizzle schema, from Milestone 3 onward.
 - `netlify/functions/` — catalog read and admin mutations, from Milestone 3.
 
@@ -36,5 +41,7 @@ guest-facing spoken menu screens) has not been built yet.
   mode are requirements, not preferences.
 - **Speech APIs are optional in the browser.** Every call site needs a spoken
   and visible fallback; never leave a blind user with silence and no explanation.
-- The reference implementation's menu data can be re-fetched from the public
-  endpoint documented in `README.md`.
+- Menu content was transcribed from screenshots of the restaurant's Canva menu;
+  page 10 is still missing.
+- On navigation, focus moves to the new page's `<h1>` (see `__root.tsx`) so
+  screen readers announce the page; keep exactly one `<h1>` per route.
