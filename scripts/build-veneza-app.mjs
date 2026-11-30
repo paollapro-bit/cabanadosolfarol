@@ -31,6 +31,7 @@ const CATEGORIAS = categories.map((c) => ({
         preco: i.priceCents / 100,
         tags,
         ...(i.tags?.includes('destaque') ? { destaque: true } : {}),
+        ...(i.photos ? { fotos: i.photos.map((f) => `fotos/${f}`), fotos_lbl: i.photos.map((_, n) => (n ? 'Outro ângulo' : 'O prato')) } : {}),
         ...(SEM_PEDIDO.has(c.id) ? { semPedido: true } : {}),
       }
     }),

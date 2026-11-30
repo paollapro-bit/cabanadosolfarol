@@ -38,7 +38,7 @@ const HORARIOS = [];
 const CATEGORIAS = __CATEGORIAS__;
 
 const SERVICOS = [
-  {id:'self-service', titulo:'Self service', sub:CONFIG.selfService,
+  {id:'self-service', titulo:'Self service', sub:CONFIG.selfService, foto:'fotos/self-service.jpg',
    corpo:'Refeição rápida e personalizada, com opções saudáveis e saborosas.', regra:'Preço por peso.'},
   {id:'delivery', titulo:'Delivery', sub:'O Veneza na sua casa',
    corpo:'Peça e receba nossas opções de pratos, acompanhamentos, sobremesas e bebidas.',
@@ -148,7 +148,7 @@ function viewHome(){
   <section class="section" aria-labelledby="qa"><div class="section-head"><h2 id="qa">O que você procura?</h2></div>
     <div class="now-strip" style="margin:0 0 14px"><span class="dot-live ${!temHorario||HORARIOS[hojeIdx()][1]?'':'off'}" aria-hidden="true"></span><span>${esc(st||'Self service: '+CONFIG.selfService)}</span></div>
     <nav class="quick" aria-label="Acesso rápido">${quickLinks()}</nav></section>
-  <section class="section"><div class="promo-hero"><span class="eyebrow" style="color:#ffd9b0">${esc(SERVICOS[0].sub)}</span><h3>${esc(SERVICOS[0].titulo)}</h3><p>${esc(SERVICOS[0].corpo)}</p><a class="btn btn-light" href="#/servicos">Ver serviços</a></div></section>
+  <section class="section"><div class="promo-hero${SERVICOS[0].foto?' promo-photo':''}" ${SERVICOS[0].foto?`style="--foto:url('${SERVICOS[0].foto}')"`:''}><span class="eyebrow" style="color:#ffd9b0">${esc(SERVICOS[0].sub)}</span><h3>${esc(SERVICOS[0].titulo)}</h3><p>${esc(SERVICOS[0].corpo)}</p><a class="btn btn-light" href="#/servicos">Ver serviços</a></div></section>
   </div>`;
 }
 let railList=[],activeIdx=-1;
@@ -222,10 +222,11 @@ function fichaHTML(it,ctx){
   const cat=catDe(it.cat),pares=combina(it),noPedido=cart[it.id]||0;
   const badges=[...(it.destaque?['<span class="badge star">Destaque da casa</span>']:[]),...it.tags.map(t=>`<span class="badge">${esc(t)}</span>`)];
   return `<div class="ficha">
+    ${ctx==='sheet'&&it.fotos[0]?`<div class="ficha-foto">${art(it,0)}</div>`:''}
     <span class="eyebrow">${esc(it.catNome)}</span>
     <h3 class="ficha-nome" id="${ctx}-nome">${esc(it.nome)}</h3>
     ${badges.length?`<div class="ficha-badges">${badges.join('')}</div>`:''}
-    ${it.fotos.length>1?`<div class="gallery" aria-label="Fotos de ${esc(it.nome)}">${it.fotos.map((_,i)=>`<figure><div class="ph">${art(it,i)}</div><figcaption>${esc(it.fotos_lbl[i]||'')}</figcaption></figure>`).join('')}</div>`:''}
+    ${it.fotos.length>1?`<div class="gallery" aria-label="Mais fotos de ${esc(it.nome)}">${it.fotos.slice(1).map((_,n)=>`<figure><div class="ph">${art(it,n+1)}</div><figcaption>${esc(it.fotos_lbl[n+1]||'')}</figcaption></figure>`).join('')}</div>`:''}
     ${it.desc&&!(cat&&cat.nota&&cat.nota.startsWith(it.desc.replace(/\.$/,'')))?`<p class="ficha-desc">${esc(it.desc)}</p>`:''}
     ${cat&&cat.nota?notaHTML(cat.nota):''}
     <p class="ficha-preco price">${brl(it.preco)}</p>
@@ -287,7 +288,7 @@ function mountCardapio(){
     $('#menuList').innerHTML=CATEGORIAS.map(c=>{const its=ITENS.filter(i=>i.cat===c.id&&(!q||norm(i.nome+' '+(i.desc||'')+' '+i.tags.join(' ')+' '+c.nome).includes(q)));if(!its.length)return '';any=true;
       return `<section class="section" id="cat-${c.id}" style="margin-top:24px"><h2 style="font-size:22px">${esc(c.nome)}</h2>
         ${c.nota?`<p class="cat-note">${esc(c.nota)}</p>`:''}${c.alcool?`<p class="note" style="margin:4px 0 0">${esc(CONFIG.avisoAlcool)}</p>`:''}
-        ${its.map(it=>`<div class="menu-item"><button type="button" class="mi mi-btn" data-ficha="${it.id}"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco)}${it.tags.length?' · '+esc(it.tags.join(' · ')):''}${it.desc?' · '+esc(it.desc):''}</span></button>${qtyCtl(it)}</div>`).join('')}</section>`}).join('');
+        ${its.map(it=>`<div class="menu-item"><button type="button" class="mi mi-btn${it.fotos[0]?' has-thumb':''}" data-ficha="${it.id}">${it.fotos[0]?`<img class="mi-thumb" src="${esc(it.fotos[0])}" alt="" loading="lazy">`:''}<span class="mi-txt"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco)}${it.tags.length?' · '+esc(it.tags.join(' · ')):''}${it.desc?' · '+esc(it.desc):''}</span></span></button>${qtyCtl(it)}</div>`).join('')}</section>`}).join('');
     $('#mEmpty').hidden=any};
   $('#q').oninput=render;render();
   document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const el=document.getElementById(a.getAttribute('href').slice(1));el&&el.scrollIntoView({behavior:'smooth'})});
@@ -394,7 +395,7 @@ function mountReservar(){
 
 /* ---------- Outras telas ---------- */
 const viewServicos=()=>`<div class="wrap view"><div style="padding-top:22px"><h1 style="font-size:34px">Serviços</h1></div>
-  <div style="display:grid;gap:12px;margin-top:16px">${SERVICOS.map((p,i)=>`<article id="${p.id}" class="${i===0?'promo-hero':'card'}" style="scroll-margin-top:84px"><span class="eyebrow" ${i===0?'style="color:#ffd9b0"':''}>${esc(p.sub)}</span>
+  <div style="display:grid;gap:12px;margin-top:16px">${SERVICOS.map((p,i)=>`<article id="${p.id}" class="${i===0?'promo-hero':'card'}${p.foto?' promo-photo':''}" style="scroll-margin-top:84px;${p.foto?`--foto:url('${p.foto}')`:''}"><span class="eyebrow" ${i===0?'style="color:#ffd9b0"':''}>${esc(p.sub)}</span>
     <h2 style="font-size:24px;margin-top:4px">${esc(p.titulo)}</h2><p style="margin:8px 0;${i?'color:var(--muted)':''}">${esc(p.corpo)}</p><p class="note" style="margin:0;${i===0?'color:#ffd6d9':''}">${esc(p.regra)}</p>
     ${p.link?`<a class="btn ${i===0?'btn-light':'btn-ghost'}" style="margin-top:14px" href="${esc(p.link.href)}" ${p.link.href.startsWith('http')?'target="_blank" rel="noopener"':''}>${esc(p.link.label)}</a>`:''}</article>`).join('')}</div></div>`;
 function viewChegar(){

@@ -46,6 +46,8 @@ export interface Item {
   /** Quando preenchido, é lido literalmente no lugar do texto composto. */
   spokenText?: string
   tags?: Array<'vegano' | 'sem-alcool' | 'destaque' | 'leve'>
+  /** Arquivos em veneza-app/fotos/, recortados das artes do restaurante no Canva. */
+  photos?: string[]
 }
 
 export const restaurant = {
@@ -138,7 +140,7 @@ function rows(categoryId: string, list: Row[], shared: Partial<Item> = {}): Item
 export const items: Item[] = [
   ...rows('entradas', [
     ['Filé mignon aperitivo', 9900, 'Filé mignon em tiras acebolado com fritas.'],
-    ['Picanha trinchada na chapa', 12000, 'Acompanha pão francês fatiado e batatas fritas.', { tags: ['destaque'] }],
+    ['Picanha trinchada na chapa', 12000, 'Acompanha pão francês fatiado e batatas fritas.'],
     ['Tábua de frios', 12200, 'Queijos gorgonzola, mussarela e parmesão, azeitonas, presunto e orégano.'],
     ['Isca de peixe', 9400, 'Pescada amarela em tiras empanadas, maionese temperada e limão.'],
     ['Pastéis', 6500, 'Pastéis fritos de carne e queijo.', { unitCount: 9 }],
@@ -155,13 +157,13 @@ export const items: Item[] = [
   ...rows('peixes-e-frutos-do-mar', [
     ['Salmão chileno', 14400, 'Salmão grelhado, tomates confitados ao azeite, alface americana, palmito e batatas ao vapor.'],
     ['Lagosta maranhense', 15400, 'Grelhada, com vegetais salteados no azeite e arroz com brócolis.', { tags: ['destaque'] }],
-    ['Pescada Veneza', 12200, 'Filé de pescada amarela grelhada. Acompanha arroz de cuxá com camarão seco, salada verde, vinagrete e farofa.', { tags: ['destaque'] }],
+    ['Pescada Veneza', 12200, 'Filé de pescada amarela grelhada. Acompanha arroz de cuxá com camarão seco, salada verde, vinagrete e farofa.'],
     ['Camarão São Luís', 13200, 'Camarões grelhados no azeite com molho de tomate. Acompanha arroz de açafrão com cenoura, salada verde e vatapá.'],
     ['Peixe à delícia', 12200, 'Grelhado ao molho branco, com bananas fritas, arroz e batatas gratinadas.'],
   ]),
 
   ...rows('massas', [
-    ['Fettuccine Veneza', 12200, 'Fettuccine ao molho branco com camarões e salmão grelhados.', { tags: ['destaque'] }],
+    ['Fettuccine Veneza', 12200, 'Fettuccine ao molho branco com camarões e salmão grelhados.'],
     ['Penne com camarão', 10500, 'Penne ao molho branco com camarões grelhados e ervas finas.'],
     ['Filé mignon fettuccine', 11000, 'Filé grelhado com fettuccine ao molho branco.'],
     ['Filé à parmegiana', 12200, 'Filé mignon empanado, gratinado com queijo mussarela e molho de tomate, acompanhado de fettuccine ao azeite.'],
@@ -337,7 +339,7 @@ export const items: Item[] = [
     ['Caipirosca de vodka importada', 5500, undefined, { options: 'Sabores: morango, limão, kiwi, abacaxi e maracujá.' }],
     ['Gin nacional', 4000, undefined, { options: 'Sabores: tônica, tropical, melancia, maçã verde, morango e maracujá.' }],
     ['Gin importado', 5500, undefined, { options: 'Sabores: tônica, tropical, melancia, maçã verde, morango e maracujá.' }],
-    ['Gin Pitaya', 5500, undefined, { tags: ['destaque'] }],
+    ['Gin Pitaya', 5500],
     ['Campari com citrus', 4500],
     ['Coquetel sem álcool', 3500, undefined, { tags: ['sem-alcool'] }],
     ['Aperol spritz', 5000],
@@ -402,6 +404,35 @@ export const items: Item[] = [
     ['Jantar Diamante', 20000, 'Entradas, acompanhamentos, proteínas, sobremesas e bebidas inclusos.'],
   ], { serviceType: 'Pacote para eventos' }),
 ]
+
+// Fotos das artes "Postagem - VENEZA (Story)" no Canva, ligadas ao item que mostram.
+// Os pratos com foto também são os destaques do carrossel.
+const PHOTOS: Record<string, string[]> = {
+  'executivos--carioca-da-gema': ['carioca-da-gema.jpg'],
+  'peixes-e-frutos-do-mar--lagosta-maranhense': ['lagosta.jpg'],
+  'peixes-e-frutos-do-mar--salmao-chileno': ['salmao.jpg'],
+  'grelhados--picanha-argentina': ['picanha.jpg'],
+  'executivos--camarao-veneza': ['camarao-grelhado.jpg'],
+  'executivos-leves--camarao-internacional': ['camarao-internacional.jpg'],
+  'executivos--brasileirinho': ['brasileirinho.jpg'],
+  'executivos-leves--mamma-mia': ['mamma-mia.jpg'],
+  'hamburgueres--new-york': ['hamburguer.jpg'],
+  'peixes-e-frutos-do-mar--peixe-a-delicia': ['peixe-a-delicia.jpg'],
+  'executivos-leves--nature-thanks': ['vegano.jpg'],
+  'sanduiches--file-de-frango-veneza': ['sanduiche-frango.jpg', 'sanduiche-frango-2.jpg'],
+  'executivos-leves--omelete-simples': ['omelete.jpg'],
+  'vinho-taca--isla-negra-reserva-cabernet': ['vinhos.jpg'],
+  'drinks--gin-nacional': ['gin.jpg'],
+  'cafe--cafe-expresso-curto': ['cafe.jpg'],
+}
+const FEATURED_WITH_PHOTO = new Set(Object.keys(PHOTOS).slice(0, 12))
+for (const item of items) {
+  const photos = PHOTOS[item.id]
+  if (!photos) continue
+  item.photos = photos
+  if (FEATURED_WITH_PHOTO.has(item.id) && !item.tags?.includes('destaque')) item.tags = [...(item.tags ?? []), 'destaque']
+}
+for (const id of Object.keys(PHOTOS)) if (!items.some((i) => i.id === id)) throw new Error(`Foto para item inexistente: ${id}`)
 
 // ---------------------------------------------------------------------------
 // Consultas. Componentes usam apenas estas funções, nunca filtram `items` direto.

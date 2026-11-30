@@ -17,7 +17,9 @@ injects the menu from `app/data/catalog.ts` and the logo and writes
 `veneza-app/index.html` (`npm run veneza:html`). Edit the menu only in
 `catalog.ts`, then regenerate. Empty `CONFIG` fields (WhatsApp, phone, address,
 own delivery link, hours) hide the features that need them; never fill them
-with invented values. The TanStack Start app below is the earlier version and
+with invented values. Dish photos live in `veneza-app/fotos/` (cropped from
+the restaurant's Canva story design) and are linked to items in the `PHOTOS`
+map in `catalog.ts`; publish them alongside `index.html`. The TanStack Start app below is the earlier version and
 is still what `netlify.toml` builds.
 
 ## Intended architecture
