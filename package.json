@@ -8,7 +8,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "preview:html": "node --experimental-strip-types scripts/build-preview.mjs"
+    "preview:html": "node --experimental-strip-types scripts/build-preview.mjs",
+    "veneza:html": "node --experimental-strip-types scripts/build-veneza-app.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^5.3.0",

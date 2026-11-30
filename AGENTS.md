@@ -7,6 +7,19 @@ still says Cabana do Sol, the restaurant it was first planned for). Read
 `PLAN.md` first and continue from the lowest unfinished milestone — Milestones 1
 and 2 are built; next is Milestone 3 (the managed catalog).
 
+## Current direction (read first)
+
+The user chose the single-file restaurant-app template (dark wine and gold,
+carousel, order, reservations) as THE app. It lives in `veneza-app/`:
+`template.html` (styles and markup), `app.js` (the template's code, with a
+`CONFIG` block for contact data) and `scripts/build-veneza-app.mjs`, which
+injects the menu from `app/data/catalog.ts` and the logo and writes
+`veneza-app/index.html` (`npm run veneza:html`). Edit the menu only in
+`catalog.ts`, then regenerate. Empty `CONFIG` fields (WhatsApp, phone, address,
+own delivery link, hours) hide the features that need them; never fill them
+with invented values. The TanStack Start app below is the earlier version and
+is still what `netlify.toml` builds.
+
 ## Intended architecture
 
 - TanStack Start app on Netlify, hand-scaffolded with `srcDirectory: 'app'`
