@@ -34,10 +34,12 @@ jobs:
         env:
           VITE_PERFIL: lorena
       - name: Publicar no Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: 473d77ba794c57b384b59a64b8fde593
-          # Cria o projeto na primeira vez (ignora o erro se já existir) e publica.
-          preCommands: npx wrangler pages project create minha-escala-lorena --production-branch=main || true
-          command: pages deploy minha-escala/dist --project-name=minha-escala-lorena --branch=main --commit-dirty=true
+        env:
+          TOKEN_BRUTO: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 473d77ba794c57b384b59a64b8fde593
+        run: |
+          # Remove espaços/quebras de linha que possam ter vindo ao colar o token.
+          export CLOUDFLARE_API_TOKEN="$(printf '%s' "$TOKEN_BRUTO" | tr -d '[:space:]')"
+          # Cria o projeto na primeira vez (ignora o erro se já existir).
+          npx --yes wrangler@4 pages project create minha-escala-lorena --production-branch=main || true
+          npx --yes wrangler@4 pages deploy dist --project-name=minha-escala-lorena --branch=main --commit-dirty=true
