@@ -1,0 +1,42 @@
+# Publica a app Minha Escala (versão da Lorena) no Cloudflare Pages,
+# no mesmo projeto e link: https://minha-escala-lorena.pages.dev
+# Corre sozinho sempre que há alterações em minha-escala/ no ramo minha-escala.
+# Precisa de dois segredos no GitHub (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN  (permissão Account → Cloudflare Pages → Edit)
+#   CLOUDFLARE_ACCOUNT_ID
+name: Publicar escala no Cloudflare
+
+on:
+  push:
+    branches: [minha-escala]
+    paths: ['minha-escala/**', '.github/workflows/publicar-escala.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-escala
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: minha-escala
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: minha-escala/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_PERFIL: lorena
+      - name: Publicar no Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy minha-escala/dist --project-name=minha-escala-lorena --branch=main --commit-dirty=true
