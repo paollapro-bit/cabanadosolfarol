@@ -6,15 +6,23 @@ const CONFIG = {
   nome: 'Veneza Gourmet',
   subtitulo: 'Restaurante',
   slogan: 'O sabor que faz parte da <em>tradição Veneza</em>', // <em> deixa em dourado
+  bio: 'Sabor, cuidado e qualidade em cada prato. Uma pausa entre destinos.', // bio do Linktree
   local: 'Dentro do aeroporto',       // da arte "Postagem - VENEZA" no Canva
-  endereco: '',                       // endereço completo (terminal, piso) para a rota
+  cidade: 'São Luís – MA',            // da página do restaurante no iFood
+  endereco: '',                       // endereço completo (terminal, piso), se quiser mostrar
+  mapaLink: 'https://share.google/fFygHT4OStNsABDZq', // "Localização" no Linktree
   telefone: '', telLink: '',          // ex.: '(98) 3000-0000', '+559830000000'
-  whatsapp: '', waNumero: '',         // ex.: '(98) 90000-0000', '5598900000000'
-  deliveryProprio: '',                // link do delivery próprio
-  ifood: 'Busque “Restaurante Veneza Gourmet” no iFood, escolha seus pratos e finalize o pedido.',
+  // WhatsApp: `waLink` é o link de mensagem do WhatsApp Business (Linktree, "Faça já sua reserva!").
+  // Ele abre a conversa, mas não aceita texto pronto; com `waNumero` (55 + DDD + número) o app
+  // passa a enviar pedido e reserva já escritos.
+  whatsapp: '', waNumero: '',
+  waLink: 'https://wa.me/message/O5RG5UGG6PGZD1',
+  deliveryProprio: '',                // link do delivery próprio, se houver além do iFood
+  ifoodLink: 'https://www.ifood.com.br/delivery/sao-luis-ma/restaurante-veneza-gourmet-tirirical/f3728610-c496-4ba7-975f-8c6750c2628d',
+  ifood: 'Peça pelo iFood: pratos, acompanhamentos, sobremesas e bebidas do Veneza na sua casa.',
   selfService: 'R$ 15,90 a cada 100 g',
-  instagram: '',
-  site: 'https://restaurantevenezagourmet.my.canva.site', // cardápio publicado no Canva
+  instagram: 'https://www.instagram.com/restaurantevenezagourmet',
+  site: 'https://restaurantevenezagourmet.my.canva.site/menu-veneza-atualizado', // "Cardápio Veneza" no Linktree
   email: '',
   taxaServico: 0,                     // % (0 para não mostrar)
   aviso: 'Preços e disponibilidade podem mudar sem aviso. Confirme com a equipe.',
@@ -33,9 +41,9 @@ const SERVICOS = [
   {id:'self-service', titulo:'Self service', sub:CONFIG.selfService,
    corpo:'Refeição rápida e personalizada, com opções saudáveis e saborosas.', regra:'Preço por peso.'},
   {id:'delivery', titulo:'Delivery', sub:'O Veneza na sua casa',
-   corpo:'Peça e receba nossas opções de pratos, acompanhamentos, sobremesas e bebidas. '+CONFIG.ifood,
+   corpo:'Peça e receba nossas opções de pratos, acompanhamentos, sobremesas e bebidas.',
    regra:CONFIG.deliveryProprio?'Também entregamos pelo nosso delivery próprio.':'Pedidos de delivery pelo iFood.',
-   link:CONFIG.deliveryProprio?{href:CONFIG.deliveryProprio,label:'Pedir no delivery Veneza'}:null},
+   link:CONFIG.deliveryProprio?{href:CONFIG.deliveryProprio,label:'Pedir no delivery Veneza'}:CONFIG.ifoodLink?{href:CONFIG.ifoodLink,label:'Pedir no iFood'}:null},
   {id:'espaco', titulo:'Espaço Veneza', sub:'Eventos e confraternizações',
    corpo:'Eventos, reuniões privadas e confraternizações: café da manhã, coffee break e jantares.',
    regra:'Consulte a quantidade mínima de convidados.', link:{href:'#/reservar',label:'Ver pacotes'}},
@@ -45,12 +53,14 @@ const SERVICOS = [
    2. CÓDIGO DO APP
    ===================================================================== */
 const ITENS = CATEGORIAS.flatMap(c=>c.itens.map(it=>({...it,cat:c.id,catNome:c.nome,hue:[c.hue,(c.hue+25)%360],fotos:it.fotos||[],fotos_lbl:it.fotos_lbl||['O prato'],tags:it.tags||[]})));
-const temWa=!!CONFIG.waNumero, temTel=!!CONFIG.telLink, temHorario=HORARIOS.length===7;
+// temWa: há algum WhatsApp; waTexto: dá para abrir a conversa com a mensagem já escrita.
+const temWa=!!(CONFIG.waNumero||CONFIG.waLink), waTexto=!!CONFIG.waNumero, temTel=!!CONFIG.telLink, temHorario=HORARIOS.length===7;
 const $=(s,el=document)=>el.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=v=>v==null?'Consulte':new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(v);
-const wa=msg=>`https://wa.me/${CONFIG.waNumero}?text=${encodeURIComponent(msg||'Olá! Vim pelo app do '+CONFIG.nome+'.')}`;
-const mapa=()=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONFIG.endereco||'Restaurante Veneza Gourmet aeroporto')}`;
+const wa=msg=>waTexto?`https://wa.me/${CONFIG.waNumero}?text=${encodeURIComponent(msg||'Olá! Vim pelo app do '+CONFIG.nome+'.')}`:CONFIG.waLink;
+const mapa=()=>CONFIG.mapaLink||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CONFIG.endereco||'Restaurante Veneza Gourmet '+CONFIG.cidade)}`;
+const deliveryHref=()=>CONFIG.deliveryProprio||CONFIG.ifoodLink;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2400)}
 
@@ -112,21 +122,21 @@ function quickLinks(){
     temWa&&[wa(),'chat','WhatsApp',1],
     ['#/cardapio','food','Cardápio'],
     ['#/pedido','bag','Meu pedido'],
-    [CONFIG.deliveryProprio||'#/servicos#delivery','moto','Delivery',!!CONFIG.deliveryProprio],
+    [deliveryHref()||'#/servicos#delivery','moto',CONFIG.deliveryProprio?'Delivery':'iFood',!!deliveryHref()],
+    ['#/reservar','cal','Reservar'],
     ['#/servicos#self-service','scale','Self service'],
-    ['#/reservar','cal','Espaço Veneza'],
     ['#/cardapio#cat-vinhos-tintos','wine','Vinhos'],
     temTel&&['tel:'+CONFIG.telLink,'phone','Ligar'],
-    ['#/cardapio#cat-drinks','tag','Drinks'],
     ['#/chegar','pin','Como chegar'],
+    ['#/cardapio#cat-drinks','tag','Drinks'],
   ].filter(Boolean).slice(0,8);
   return links.map(([h,i,t,ext])=>`<a href="${esc(h)}" ${ext?'target="_blank" rel="noopener"':''}><span class="qi">${ic(i)}</span>${esc(t)}</a>`).join('');
 }
 function viewHome(){
   const st=statusHoje();
   return `<div class="wrap view">
-  <section class="hero"><span class="eyebrow">${esc(st||CONFIG.local)}</span><h1>${CONFIG.slogan}</h1>
-    <p class="hero-extra">Deslize os pratos. Ao parar em um, os detalhes abrem logo abaixo.</p></section>
+  <section class="hero"><span class="eyebrow">${esc(st||CONFIG.local+' · '+CONFIG.cidade)}</span><h1>${CONFIG.slogan}</h1>
+    <p>${esc(CONFIG.bio)}</p></section>
   <section aria-labelledby="carTitle"><h2 id="carTitle" class="sr-only">Pratos</h2>
     <div class="chips" role="group" aria-label="Filtrar" style="margin-top:14px">
       ${['Destaques',...CATEGORIAS.map(c=>c.nome)].map(f=>`<button class="chip" data-cfilter="${esc(f)}" aria-pressed="${f===carFilter}">${esc(f)}</button>`).join('')}</div>
@@ -202,13 +212,14 @@ function mountCardapio(){
 let tipo=store.get('veneza_tipo','Mesa');
 function deliveryInfo(){
   return `<div class="notice" style="margin-top:14px">${ic('info')}<span>${esc(CONFIG.ifood)}</span></div>
-    ${CONFIG.deliveryProprio?`<a class="btn btn-primary btn-block" style="margin-top:12px" href="${esc(CONFIG.deliveryProprio)}" target="_blank" rel="noopener">${ic('moto')}Pedir no delivery Veneza</a>`:''}`;
+    ${CONFIG.deliveryProprio?`<a class="btn btn-primary btn-block" style="margin-top:12px" href="${esc(CONFIG.deliveryProprio)}" target="_blank" rel="noopener">${ic('moto')}Pedir no delivery Veneza</a>`:''}
+    ${CONFIG.ifoodLink?`<a class="btn ${CONFIG.deliveryProprio?'btn-ghost':'btn-primary'} btn-block" style="margin-top:12px" href="${esc(CONFIG.ifoodLink)}" target="_blank" rel="noopener">${ic('moto')}Pedir no iFood</a>`:''}`;
 }
 function viewPedido(){
   const its=ITENS.filter(it=>cart[it.id]);
   if(!its.length)return `<div class="wrap view" style="padding-top:30px;max-width:640px"><h1 style="font-size:30px">Meu pedido</h1><p class="note">Seu pedido está vazio. Toque em + nos pratos para montar o pedido.</p><a class="btn btn-primary" href="#/cardapio">Ver cardápio</a></div>`;
   const sub=subtotal(),taxa=CONFIG.taxaServico?sub*CONFIG.taxaServico/100:0;
-  const soIfood=tipo==='Delivery'&&!temWa;
+  const soIfood=tipo==='Delivery'&&!waTexto;
   return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><h1 style="font-size:30px">Meu pedido</h1></div>
     ${its.map(it=>`<div class="menu-item"><div class="mi"><b>${esc(it.nome)}</b><span class="note">${brl(it.preco*cart[it.id])}</span></div>${qtyCtl(it)}</div>`).join('')}
     <div class="summary" style="margin-top:14px"><div><span>Subtotal</span><b class="price">${brl(sub)}</b></div>${taxa&&tipo==='Mesa'?`<div><span>Serviço (${CONFIG.taxaServico}%)</span><b class="price">${brl(taxa)}</b></div>`:''}</div>
@@ -217,7 +228,7 @@ function viewPedido(){
       ${soIfood?deliveryInfo():`<div id="tipoCampos"></div>
       <label class="f" for="pobs">Observações</label><textarea class="input" id="pobs" placeholder="Ex.: sem cebola, ponto da carne"></textarea>
       <div class="err" id="perr" role="alert"></div>
-      <button class="btn btn-primary btn-block" style="margin-top:18px">${temWa?ic('chat')+'Enviar pedido pelo WhatsApp':'Finalizar pedido'}</button>`}</form>
+      <button class="btn btn-primary btn-block" style="margin-top:18px">${waTexto?ic('chat')+'Enviar pedido pelo WhatsApp':'Finalizar pedido'}</button>`}</form>
     <div id="presult" tabindex="-1"></div>
     <p class="note" style="text-align:center">${esc(CONFIG.aviso)}</p></div>`;
 }
@@ -238,13 +249,16 @@ function mountPedido(){
     // O link é um <a> comum: abrir janelas por script é bloqueado em vários navegadores embutidos.
     const r=$('#presult');
     r.innerHTML=`<section class="card" style="margin-top:18px" aria-labelledby="pok"><h2 id="pok" style="font-size:22px">Pedido pronto</h2>
-      <p class="note" style="margin:6px 0 0">${temWa?'Toque para enviar pelo WhatsApp do restaurante.':tipo==='Mesa'?'Mostre esta tela ao garçom.':'Mostre esta tela no caixa ao retirar.'}</p>
+      <p class="note" style="margin:6px 0 0">${waTexto?'Toque para enviar pelo WhatsApp do restaurante.':tipo==='Mesa'?'Mostre esta tela ao garçom.':temWa?'Copie o pedido e cole na conversa do WhatsApp, ou mostre esta tela no caixa.':'Mostre esta tela no caixa ao retirar.'}</p>
       <pre class="order" id="porder">${esc(msg)}</pre>
       <div style="display:grid;gap:10px;margin-top:14px">
-        ${temWa?`<a class="btn btn-primary" href="${wa(msg)}" target="_blank" rel="noopener">${ic('chat')}Abrir no WhatsApp</a>`:''}
+        ${waTexto?`<a class="btn btn-primary" href="${wa(msg)}" target="_blank" rel="noopener">${ic('chat')}Abrir no WhatsApp</a>`
+          :temWa&&tipo!=='Mesa'?`<a class="btn btn-primary" id="pwa" href="${esc(CONFIG.waLink)}" target="_blank" rel="noopener">${ic('chat')}Copiar e abrir o WhatsApp</a>`:''}
         <button type="button" class="btn btn-ghost" id="pcopy">${ic('copy')}Copiar pedido</button>
         <button type="button" class="btn btn-ghost" id="pnovo">Começar novo pedido</button></div></section>`;
     r.focus();r.scrollIntoView({behavior:'smooth',block:'start'});
+    // Copia no próprio toque (o navegador só permite assim) e segue o link para o WhatsApp.
+    const pwa=$('#pwa');if(pwa)pwa.onclick=()=>{try{navigator.clipboard.writeText(msg).then(()=>toast('Pedido copiado: cole na conversa'),()=>{})}catch(e){}};
     $('#pcopy').onclick=()=>{const sel=()=>{const rg=document.createRange();rg.selectNodeContents($('#porder'));const s=getSelection();s.removeAllRanges();s.addRange(rg);toast('Texto selecionado: copie pelo menu')};
       try{navigator.clipboard.writeText(msg).then(()=>toast('Pedido copiado'),sel)}catch(e){sel()}};
     $('#pnovo').onclick=()=>{cart={};store.set('veneza_cart',cart);route()};
@@ -259,8 +273,11 @@ function pacotes(){
     <div style="display:grid;gap:10px;margin-top:14px">${its.map(it=>`<article class="card"><div class="pkg"><h3 style="font-size:19px">${esc(it.nome)}</h3><b class="price">${brl(it.preco)}</b></div>${it.desc?`<p class="note" style="margin:8px 0 0">${esc(it.desc)}</p>`:''}</article>`).join('')}</div></section>`;
 }
 function viewReservar(){
-  if(!temWa) return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><span class="eyebrow">Reservas e eventos</span><h1 style="font-size:32px;margin-top:4px">Reservar</h1></div>
-    <div class="notice" style="margin-top:16px">${ic('info')}<span>Para reservar uma mesa ou um evento, fale com a nossa equipe no restaurante.</span></div>
+  if(!waTexto) return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><span class="eyebrow">Reservas e eventos</span><h1 style="font-size:32px;margin-top:4px">Reservar</h1></div>
+    ${temWa?`<p style="color:var(--muted);margin:10px 0 0">Mesas e eventos: chame a nossa equipe no WhatsApp e informe data, horário e número de pessoas.</p>
+      <a class="btn btn-primary btn-block" style="margin-top:16px" href="${esc(CONFIG.waLink)}" target="_blank" rel="noopener">${ic('chat')}Reservar pelo WhatsApp</a>
+      <div class="notice" style="margin-top:12px">${ic('info')}<span>A reserva só vale após a confirmação da equipe.</span></div>`
+    :`<div class="notice" style="margin-top:16px">${ic('info')}<span>Para reservar uma mesa ou um evento, fale com a nossa equipe no restaurante.</span></div>`}
     ${pacotes()}</div>`;
   const today=new Date().toISOString().slice(0,10);
   return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><span class="eyebrow">Sujeito a confirmação</span><h1 style="font-size:32px;margin-top:4px">Reservar mesa</h1></div>
@@ -297,15 +314,15 @@ const viewServicos=()=>`<div class="wrap view"><div style="padding-top:22px"><h1
     ${p.link?`<a class="btn ${i===0?'btn-light':'btn-ghost'}" style="margin-top:14px" href="${esc(p.link.href)}" ${p.link.href.startsWith('http')?'target="_blank" rel="noopener"':''}>${esc(p.link.label)}</a>`:''}</article>`).join('')}</div></div>`;
 function viewChegar(){
   return `<div class="wrap view" style="max-width:720px"><div style="padding-top:22px"><h1 style="font-size:34px">Como chegar</h1></div>
-    <div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:flex-start">${ic('pin','width="24" height="24" style="flex:0 0 24px;color:var(--gold)"')}<div><b>${esc(CONFIG.local)}</b>${CONFIG.endereco?`<p class="note" style="margin:4px 0 0">${esc(CONFIG.endereco)}</p>`:''}</div></div>
+    <div class="card" style="margin-top:16px;display:flex;gap:12px;align-items:flex-start">${ic('pin','width="24" height="24" style="flex:0 0 24px;color:var(--gold)"')}<div><b>${esc(CONFIG.local)}</b><p class="note" style="margin:4px 0 0">${esc(CONFIG.endereco||CONFIG.cidade)}</p></div></div>
     <div style="display:grid;gap:10px;margin-top:14px"><a class="btn btn-primary" href="${mapa()}" target="_blank" rel="noopener">${ic('pin')}Abrir no Google Maps</a>
       ${temTel||temWa?`<div style="display:grid;grid-template-columns:${temTel&&temWa?'1fr 1fr':'1fr'};gap:10px">${temTel?`<a class="btn btn-ghost" href="tel:${esc(CONFIG.telLink)}">${ic('phone')}Ligar</a>`:''}${temWa?`<a class="btn btn-ghost" href="${wa()}" target="_blank" rel="noopener">${ic('chat')}WhatsApp</a>`:''}</div>`:''}</div></div>`}
 function viewMais(){const L=(h,i,t,x)=>`<a href="${esc(h)}" ${x?'target="_blank" rel="noopener"':''}>${ic(i)}${esc(t)}<span class="chev">${ic('right','width="18" height="18"')}</span></a>`;
   return `<div class="wrap view" style="max-width:640px"><div style="padding-top:22px"><h1 style="font-size:34px">Mais</h1></div>
     <div class="list">${L('#/servicos','tag','Serviços: self service, delivery e eventos')}${L('#/chegar','pin','Como chegar')}
-      ${CONFIG.deliveryProprio?L(CONFIG.deliveryProprio,'moto','Delivery Veneza',1):''}
-      ${temTel?L('tel:'+CONFIG.telLink,'phone','Ligar: '+CONFIG.telefone):''}${temWa?L(wa(),'chat','WhatsApp: '+CONFIG.whatsapp,1):''}
-      ${CONFIG.instagram?L(CONFIG.instagram,'ig','Instagram',1):''}${CONFIG.site?L(CONFIG.site,'globe','Cardápio impresso (site)',1):''}${CONFIG.email?L('mailto:'+CONFIG.email,'mail','E-mail: '+CONFIG.email):''}</div>
+      ${CONFIG.deliveryProprio?L(CONFIG.deliveryProprio,'moto','Delivery Veneza',1):''}${CONFIG.ifoodLink?L(CONFIG.ifoodLink,'moto','Pedir no iFood',1):''}
+      ${temTel?L('tel:'+CONFIG.telLink,'phone','Ligar: '+CONFIG.telefone):''}${temWa?L(wa(),'chat',CONFIG.whatsapp?'WhatsApp: '+CONFIG.whatsapp:'WhatsApp: reservas e contato',1):''}
+      ${CONFIG.instagram?L(CONFIG.instagram,'ig','Instagram',1):''}${CONFIG.site?L(CONFIG.site,'globe','Cardápio no site (Canva)',1):''}${CONFIG.email?L('mailto:'+CONFIG.email,'mail','E-mail: '+CONFIG.email):''}</div>
     ${temHorario?`<section class="section" id="horarios"><h2 style="font-size:22px">Horário de funcionamento</h2>
       <div class="hours">${HORARIOS.map(([d,h],i)=>`<div class="${i===hojeIdx()?'today':''}"><span>${d}${i===hojeIdx()?' (hoje)':''}</span><b>${h||'Fechado'}</b></div>`).join('')}</div></section>`:''}
     <p class="note" style="margin-top:24px">${esc(CONFIG.avisoAlcool)}</p></div>`}
