@@ -119,6 +119,6 @@ describe('dezembro de 2026', () => {
     await initDatabase(db, 2, [nov, bundledMonthFiles().find((f) => f.mes === '2026-12')!]);
     expect((await db.shifts.get('A'))?.role).toBe('A definir');
     expect((await db.shifts.get('C'))?.start).toBe('09:00');
-    expect((await db.days.get('2026-12-01'))?.code).toBe('A');
+    expect((await db.days.get('2026-12-01'))?.code).toBe('B1');
   });
 });
